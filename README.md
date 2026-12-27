@@ -56,6 +56,18 @@ Clique em **Estatística e gráficos**. A janela abre com duas abas.
 Limite de 10.000 números por variável e magnitude máxima de 1e100 na análise.
 A versão é um protótipo de cálculo exploratório, não aplicação certificada.
 
+
+
+## Usar e baixar
+
+- **Usar online:** [UrbanMind Calculator no navegador](https://urbanmind-software.github.io/urbanmind-calculator/mobile/)
+- **Android:** [baixar APK de teste](https://github.com/urbanmind-software/urbanmind-calculator/releases/tag/v0.2.0)
+- **Ubuntu/Debian:** baixe o arquivo `.deb` na mesma release.
+- **Código-fonte:** este repositório público.
+
+A página inicial do projeto está em
+[urbanmind-software.github.io/urbanmind-calculator](https://urbanmind-software.github.io/urbanmind-calculator/).
+
 ## Desenvolvimento
 
 Linux: sudo apt install python3-tk; python3 app.py
@@ -99,4 +111,4 @@ de assinatura pertence ao repositório.
 
 Mobile: Node tests (`node mobile/test.js`) cover numeric operations,
 descriptive statistics, regression and CSV parsing. The HTML version and
-Android UI still require manual device validation. APK pending build.
+Android UI still require manual device validation. APK de teste compilado e publicado na release v0.2.0.
