@@ -1,0 +1,14 @@
+const fs=require('node:fs');
+const vm=require('node:vm');
+const assert=require('node:assert/strict');
+const src=fs.readFileSync(__dirname+'/index.html','utf8').split('<script>')[1].split('</script>')[0];
+const moduleShim={exports:{}};
+vm.runInNewContext(src,{module:moduleShim});
+const m=moduleShim.exports;
+for(const [e,v] of [["2+3*4",14],["sin(30)+sqrt(144)",12.5],["2^3^2",512],["-2^2",-4],["200/10%",2000],["fact(5)",120],["log(1000)",3],["ln(e)",1],["1e-5",.00001]])assert.ok(Math.abs(m.evaluate(e)-v)<1e-10,e);
+for(const e of ["1/0","sqrt(-1)","tan(90)","alert(1)","fact(171)","(2","2foo"])assert.throws(()=>m.evaluate(e));
+assert.equal(m.describe([1,2,3,4,5])["Variância amostral"],2.5);
+assert.equal(m.model([1,2,3],[3,5,7])["Inclinação (b)"],2);
+assert.equal(JSON.stringify(m.csvRows('x;y\n"a;b";4',';')),JSON.stringify([['x','y'],['a;b','4']]));
+assert.equal(JSON.stringify(m.values("1,5;2,5",true)),JSON.stringify([1.5,2.5]));
+console.log("Mobile tests passed.");
