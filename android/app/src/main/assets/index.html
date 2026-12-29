@@ -10,7 +10,12 @@
   Versão 0.3.0-dev<br>© 2026 UrbanMind AI Labs · Licença MIT
   <p style="overflow-wrap:anywhere">github.com/urbanmind-software/urbanmind-calculator</p>
 </details><nav class="tabs" aria-label="Módulos"><button data-tab="calc" aria-selected="true">Calculadora</button><button data-tab="stats" aria-selected="false">Estatística</button><button data-tab="plots" aria-selected="false">Gráficos</button></nav>
-<section id="calc"><div class="screen"><input id="expr" aria-label="Expressão matemática" autocomplete="off" spellcheck="false" inputmode="none"><div id="answer" aria-live="polite">0</div><div class="muted" id="modeLabel">DEG · graus</div></div><div class="keys" id="keys"></div><div class="status" id="msg">Pronto</div><div class="panel"><h2>Histórico</h2><div id="hist"></div><div class="row"><button id="copy">Copiar</button><button id="clearHist">Limpar histórico</button></div></div></section>
+<section id="calc">
+<label for="keypadMode" style="display:flex;align-items:center;gap:12px;margin:0 0 12px">Teclado
+<select id="keypadMode" style="flex:1">
+  <option value="standard">Padrão</option>
+  <option value="scientific" selected>Científico</option>
+</select></label><div class="screen"><input id="expr" aria-label="Expressão matemática" autocomplete="off" spellcheck="false" inputmode="none"><div id="answer" aria-live="polite">0</div><div class="muted" id="modeLabel">DEG · graus</div></div><div class="keys" id="keys"></div><div class="status" id="msg">Pronto</div><div class="panel"><h2>Histórico</h2><div id="hist"></div><div class="row"><button id="copy">Copiar</button><button id="clearHist">Limpar histórico</button></div></div></section>
 <section id="stats" hidden><div class="panel"><h2>Dados numéricos</h2><label for="x">Variável X</label><textarea id="x" placeholder="1; 2; 3; 4; 5"></textarea><label for="y">Variável Y (opcional)</label><textarea id="y" placeholder="3; 5; 7; 9; 11"></textarea><label><input id="comma" type="checkbox"> Vírgula decimal (separe valores com ; ou linhas)</label><div class="row"><button id="example">Exemplo</button><button class="accent" id="compute">Calcular</button></div><label for="percent">Percentil personalizado (0 a 100)</label><input id="percent" type="number" value="95" min="0" max="100"><label for="csvtext">CSV (cole texto com cabeçalho opcional)</label><textarea id="csvtext" placeholder="receita;despesa&#10;10;5&#10;20;8"></textarea><div class="row"><select id="separator" aria-label="Separador CSV"><option value=";">Separador ;</option><option value=",">Separador ,</option><option value="&#9;">Tabulação</option></select><button id="readcsv">Ler colunas</button></div><label><input type="checkbox" id="header" checked> Primeira linha é cabeçalho</label><div class="row"><select id="colx" aria-label="Coluna X"></select><select id="coly" aria-label="Coluna Y"></select><button id="usecsv">Importar</button></div></div><div class="status" id="statmsg"></div><div class="panel"><h2>Resultados</h2><table><thead><tr><th>Indicador</th><th>X / modelo</th><th>Y</th></tr></thead><tbody id="results"></tbody></table><div class="row"><button id="export">Copiar CSV</button><button id="clearData">Limpar dados</button></div></div></section>
 <section id="plots" hidden><div class="panel"><h2>Visualização</h2><select id="kind"><option>Histograma</option><option>Boxplot</option><option>Dispersão X/Y</option><option>Função matemática</option></select><label for="bins">Classes (histograma)</label><input id="bins" type="number" min="1" max="100" value="10"><label for="fn">f(x) — radianos</label><input id="fn" value="x^2"><div class="row"><div><label for="xmin">X mínimo</label><input id="xmin" value="-10"></div><div><label for="xmax">X máximo</label><input id="xmax" value="10"></div></div><button class="accent" id="draw" style="width:100%">Gerar gráfico</button></div><div class="status" id="plotmsg">Histograma e boxplot usam X; dispersão usa X e Y.</div><canvas id="chart" aria-label="Gráfico científico"></canvas></section>
 </main><script>
@@ -48,7 +53,36 @@ function key(k){let e=$("expr");if(k==="="){showResult();return}if(k==="DEG"){de
   return;
 }
 let tok=({"MR":fmt(mem),"√":"sqrt(","x²":"^2","xʸ":"^","x!":"fact(","1/x":"inv(","Abs":"abs(","sin":"sin(","cos":"cos(","tan":"tan(","asin":"asin(","acos":"acos(","atan":"atan(","log":"log(","ln":"ln(","exp":"exp("})[k]??k;if(done&&!["+","−","×","÷","^","^2","%"].includes(tok))e.value="";e.value+=tok;done=false}
-["DEG","MC","MR","M+","M−","DEL","sin","cos","tan","log","ln","√","asin","acos","atan","x²","xʸ","x!","(",")","π","e","exp","1/x","7","8","9","÷","%","Abs","4","5","6","×","Ans","±","1","2","3","−","+","AC","0",".","00","="].forEach(k=>{let b=document.createElement("button");b.className="key"+(/^\d+$/.test(k)||k==="."?" num":k==="AC"?" danger":k==="="?" accent":"");b.textContent=k;b.onclick=()=>key(k);if(k==="=")b.style.gridColumn="span 3";$("keys").append(b)});
+const scientificKeys = ["DEG","MC","MR","M+","M−","DEL","sin","cos","tan","log","ln","√","asin","acos","atan","x²","xʸ","x!","(",")","π","e","exp","1/x","7","8","9","÷","%","Abs","4","5","6","×","Ans","±","1","2","3","−","+","AC","0",".","00","="];
+const standardKeys = [
+  "MC","MR","M+","M−",
+  "AC","DEL","%","÷",
+  "7","8","9","×",
+  "4","5","6","−",
+  "1","2","3","+",
+  "±","0",".","="
+];
+function renderKeys() {
+  const standard = $("keypadMode").value === "standard";
+  const grid = $("keys");
+  grid.replaceChildren();
+  grid.style.gridTemplateColumns = standard ? "repeat(4,minmax(0,1fr))" : "";
+  $("modeLabel").hidden = standard;
+  for (const k of standard ? standardKeys : scientificKeys) {
+    const b = document.createElement("button");
+    b.className = "key" + (/^\d+$/.test(k) || k==="." ? " num" :
+      k==="AC" ? " danger" : k==="=" ? " accent" : "");
+    b.textContent = k==="DEG" && !deg ? "RAD" : k;
+    b.onclick = () => {
+      key(k);
+      if (k==="DEG") b.textContent = deg ? "DEG" : "RAD";
+    };
+    if (!standard && k==="=") b.style.gridColumn = "span 3";
+    grid.append(b);
+  }
+}
+$("keypadMode").onchange = renderKeys;
+renderKeys();
 $("expr").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();showResult()}});$("expr").addEventListener("input",()=>done=false);$("theme").onclick=()=>document.body.classList.toggle("light");$("clearHist").onclick=()=>{history=[];renderHist()};
 async function copy(t,id){try{if(window.UrbanMindNative){window.UrbanMindNative.copy(t);message(id,"Copiado.");return}await navigator.clipboard.writeText(t);message(id,"Copiado.")}catch{let a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();let ok=document.execCommand("copy");a.remove();message(id,ok?"Copiado.":"Selecione e copie manualmente.")}}
 $("copy").onclick=()=>copy($("answer").textContent,"msg");

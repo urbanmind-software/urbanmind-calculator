@@ -16,11 +16,13 @@ console.log("Mobile tests passed.");
 // Drive the keypad with minimal DOM stand-ins, including the result state.
 const elements = {};
 const buttons = [];
+element("keys").replaceChildren = () => {buttons.length = 0};
+element("keys").append = b => buttons.push(b);
 function element(id) {
   return elements[id] ??= {value:"",style:{},append(){},replaceChildren(){},addEventListener(){}};
 }
 const context = {
-  document:{getElementById:element,createElement:()=>{const b={style:{}};buttons.push(b);return b},querySelectorAll:()=>[]},
+  document:{getElementById:element,createElement:()=>({style:{}}),querySelectorAll:()=>[]},
   window:{addEventListener(){}},
   run(keys){for(const k of keys) buttons.find(b=>b.textContent===k).onclick()}
 };
@@ -38,3 +40,24 @@ element("expr").value="1,5+2";
 context.run(["="]);
 assert.equal(element("answer").textContent,"3.5");
 console.log("Keypad tests passed.");
+
+function switchMode(mode) {
+  element("keypadMode").value = mode;
+  element("keypadMode").onchange();
+}
+context.run(["AC","MC","5","M+","AC","2","+"]);
+switchMode("standard");
+assert.equal(buttons.length,24);
+assert.ok(!buttons.some(b=>b.textContent==="sin"));
+assert.equal(element("expr").value,"2+");
+context.run(["MR","="]);
+assert.equal(element("answer").textContent,"7");
+switchMode("scientific");
+assert.ok(buttons.some(b=>b.textContent==="sin"));
+context.run(["x²","="]);
+assert.equal(element("answer").textContent,"49");
+context.run(["DEG"]);
+switchMode("standard");
+switchMode("scientific");
+assert.ok(buttons.some(b=>b.textContent==="RAD"));
+console.log("Mode switching tests passed.");

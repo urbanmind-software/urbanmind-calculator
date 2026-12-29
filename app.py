@@ -1,12 +1,21 @@
 """UrbanMind Scientific Calculator — desktop GUI."""
 import tkinter as tk
-from tkinter import messagebox
+from tkinter import messagebox, ttk
 from engine import evaluate, format_result, CalcError
 from scientific_ui import Workbench
 
 VERSION="0.3.0-dev"
 DARK={"bg":"#111822","panel":"#1b2533","entry":"#0b121b","fg":"#e7edf4","muted":"#9aabbe","key":"#273749","num":"#34465a","accent":"#117d68","danger":"#853b48","active":"#456780"}
 LIGHT={"bg":"#eaf0f5","panel":"#ffffff","entry":"#f5f8fa","fg":"#172638","muted":"#52667c","key":"#dce6ef","num":"#edf2f7","accent":"#117d68","danger":"#ad4350","active":"#bfd1e1"}
+STANDARD_KEYS = [
+    ["MC", "MR", "M+", "M−"],
+    ["AC", "DEL", "%", "÷"],
+    ["7", "8", "9", "×"],
+    ["4", "5", "6", "−"],
+    ["1", "2", "3", "+"],
+    ["±", "0", ".", "="],
+]
+MODES = ("Padrão", "Científico")
 KEYS=[
     ["MC","MR","M+","M−","AC","DEL"],
     ["sin","cos","tan","log","ln","√"],
@@ -22,6 +31,7 @@ TOKENS={"√":"sqrt(","x²":"^2","xʸ":"^","x!":"fact(","1/x":"inv(","Abs":"abs(
 class Calculator:
     def __init__(self, root):
         self.root=root
+        self.mode = tk.StringVar(master=root, value=MODES[1])
         self.dark=True
         self.degrees=True
         self.memory=0.
@@ -31,7 +41,7 @@ class Calculator:
         self.expr=tk.StringVar()
         self.result=tk.StringVar(value="0")
         self.status=tk.StringVar(value="Pronto")
-        root.title("UrbanMind Scientific Calculator")
+        root.title("UrbanMind Scientific Calculator • v"+VERSION)
         root.geometry("880x570")
         root.minsize(650,490)
         root.bind("<Return>",lambda e:self.calculate() or "break")
@@ -61,6 +71,9 @@ class Calculator:
         edit.add_command(label="Copiar resultado", command=self.copy)
         edit.add_command(label="Limpar histórico", command=self.clear_history)
         view = section("Exibir")
+        for mode in MODES:
+            view.add_radiobutton(label=mode, variable=self.mode, value=mode, command=self.render)
+        view.add_separator()
         view.add_command(label="Tema claro" if self.dark else "Tema escuro", command=self.toggle_theme)
         tools = section("Ferramentas")
         tools.add_command(label="Estatística e gráficos", command=self.open_workbench)
@@ -72,6 +85,8 @@ class Calculator:
 
     def help_dialog(self):
         messagebox.showinfo("Guia rápido",
+            "Alterne entre Padrão e Científico pelo menu Exibir.\n"
+            "A troca muda apenas o teclado e mantém sua conta.\n"
             "Enter calcula e Esc limpa a expressão.\n"
             "Use ponto ou vírgula decimal, sem separar milhares.\n"
             "Exemplos em graus (DEG)\n"
@@ -102,10 +117,16 @@ class Calculator:
         top=tk.Frame(self.root,bg=c["bg"])
         top.pack(fill="x",padx=18,pady=(15,8))
         label(top,"UrbanMind",size=18).pack(side="left")
-        label(top,"SCIENTIFIC  •  v"+VERSION,size=10,color=c["muted"]).pack(side="left",padx=12)
+        selector = ttk.Combobox(top, textvariable=self.mode, values=MODES,
+                                width=11, state="readonly", takefocus=True)
+        selector.pack(side="left", padx=10)
+        selector.bind("<<ComboboxSelected>>", lambda event: self.render())
+        standard = self.mode.get() == MODES[0]
+        layout = STANDARD_KEYS if standard else KEYS
         btn(top,"Claro" if self.dark else "Escuro",self.toggle_theme).pack(side="right")
         btn(top,"Estatística e gráficos",self.open_workbench,c["accent"],"white").pack(side="right",padx=6)
-        btn(top,"DEG" if self.degrees else "RAD",self.toggle_angle).pack(side="right",padx=6)
+        if not standard:
+            btn(top,"DEG" if self.degrees else "RAD",self.toggle_angle).pack(side="right",padx=6)
         body=tk.Frame(self.root,bg=c["bg"]);body.pack(fill="both",expand=True,padx=18,pady=(0,16))
         body.columnconfigure(0,weight=3);body.columnconfigure(1,weight=2);body.rowconfigure(0,weight=1)
         left=tk.Frame(body,bg=c["bg"]);left.grid(row=0,column=0,sticky="nsew",padx=(0,12))
@@ -115,13 +136,13 @@ class Calculator:
         self.entry.bind("<Key>",self.on_key)
         tk.Label(display,textvariable=self.result,bg=c["entry"],fg="#48bfa8" if self.dark else "#08715c",anchor="e",font=("TkDefaultFont",25),wraplength=430).pack(fill="x",padx=12,pady=(0,10))
         keys=tk.Frame(left,bg=c["bg"]);keys.pack(fill="both",expand=True)
-        for col in range(6): keys.columnconfigure(col,weight=1,uniform="key")
-        for i,row in enumerate(KEYS):
+        for col in range(len(layout[0])): keys.columnconfigure(col,weight=1,uniform="key")
+        for i,row in enumerate(layout):
             keys.rowconfigure(i,weight=1,uniform="key")
             for j,k in enumerate(row):
                 bcolor=c["accent"] if k=="=" else c["danger"] if k=="AC" else c["num"] if k.isdigit() or k=="." else c["key"]
                 b=btn(keys,k.strip(),lambda k=k:self.press(k),bcolor,"#ffffff" if k in ("=","AC") else None)
-                span=2 if i==7 else 1
+                span=len(layout[0]) // len(row)
                 b.grid(row=i,column=j*span,columnspan=span,sticky="nsew",padx=2,pady=2)
         label(left,variable=self.status,size=10,color=c["muted"],anchor="w").pack(fill="x",pady=(8,0))
         right=tk.Frame(body,bg=c["bg"]);right.grid(row=0,column=1,sticky="nsew")
