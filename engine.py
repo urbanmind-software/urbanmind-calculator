@@ -11,6 +11,8 @@ def evaluate(expression, degrees=True, ans=0.0, x=None):
     expression = expression.strip().replace("×", "*").replace("÷", "/").replace("−", "-").replace("π", "pi").replace("^", "**")
     if not expression or len(expression) > 240:
         raise CalcError("Expressão vazia ou demasiado longa.")
+    # Python rejects decimal integers padded with zeros. Leave exponents intact.
+    expression = re.sub(r"(?<![\w.])0+(?=[0-9])", "", expression)
     # Percent converts the preceding numeric/parenthesized operand to a fraction.
     while "%" in expression:
         end=expression.index("%")

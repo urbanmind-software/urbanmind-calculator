@@ -12,3 +12,29 @@ assert.equal(m.model([1,2,3],[3,5,7])["Inclinação (b)"],2);
 assert.equal(JSON.stringify(m.csvRows('x;y\n"a;b";4',';')),JSON.stringify([['x','y'],['a;b','4']]));
 assert.equal(JSON.stringify(m.values("1,5;2,5",true)),JSON.stringify([1.5,2.5]));
 console.log("Mobile tests passed.");
+
+// Drive the keypad with minimal DOM stand-ins, including the result state.
+const elements = {};
+const buttons = [];
+function element(id) {
+  return elements[id] ??= {value:"",style:{},append(){},replaceChildren(){},addEventListener(){}};
+}
+const context = {
+  document:{getElementById:element,createElement:()=>{const b={style:{}};buttons.push(b);return b},querySelectorAll:()=>[]},
+  window:{addEventListener(){}},
+  run(keys){for(const k of keys) buttons.find(b=>b.textContent===k).onclick()}
+};
+vm.runInNewContext(src,context);
+for (const [keys, expected] of [
+  [["2","−","5","=","x²","="],"9"],
+  [["2","−","5","=","xʸ","2","="],"9"],
+  [["00","5","+","2","="],"7"],
+  [["1",".","5","+","2","="],"3.5"]
+]) {
+  context.run(["AC",...keys]);
+  assert.equal(element("answer").textContent,expected);
+}
+element("expr").value="1,5+2";
+context.run(["="]);
+assert.equal(element("answer").textContent,"3.5");
+console.log("Keypad tests passed.");

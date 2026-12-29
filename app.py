@@ -1,10 +1,10 @@
 """UrbanMind Scientific Calculator — desktop GUI."""
 import tkinter as tk
-from tkinter import ttk
+from tkinter import messagebox
 from engine import evaluate, format_result, CalcError
 from scientific_ui import Workbench
 
-VERSION="0.2.0"
+VERSION="0.3.0-dev"
 DARK={"bg":"#111822","panel":"#1b2533","entry":"#0b121b","fg":"#e7edf4","muted":"#9aabbe","key":"#273749","num":"#34465a","accent":"#117d68","danger":"#853b48","active":"#456780"}
 LIGHT={"bg":"#eaf0f5","panel":"#ffffff","entry":"#f5f8fa","fg":"#172638","muted":"#52667c","key":"#dce6ef","num":"#edf2f7","accent":"#117d68","danger":"#ad4350","active":"#bfd1e1"}
 KEYS=[
@@ -38,8 +38,60 @@ class Calculator:
         root.bind("<KP_Enter>",lambda e:self.calculate() or "break")
         root.bind("<Escape>",lambda e:self.press("AC") or "break")
         self.render()
+        root.bind("<F1>", lambda _: self.help_dialog())
+        root.bind("<Control-q>", lambda _: root.destroy())
+
+    def menus(self):
+        bar = tk.Menu(self.root)
+        self.root.config(menu=bar)
+        def section(title):
+            menu = tk.Menu(bar, tearoff=False)
+            bar.add_cascade(label=title, menu=menu)
+            return menu
+
+        file = section("Arquivo")
+        file.add_command(label="Nova conta", accelerator="Esc", command=lambda: self.press("AC"))
+        file.add_separator()
+        file.add_command(label="Sair", accelerator="Ctrl+Q", command=self.root.destroy)
+        edit = section("Editar")
+        for name, action, shortcut in [("Recortar","Cut","X"),("Copiar","Copy","C"),("Colar","Paste","V")]:
+            edit.add_command(label=name, accelerator="Ctrl+"+shortcut,
+                             command=lambda a=action: self.entry.event_generate("<<"+a+">>"))
+        edit.add_separator()
+        edit.add_command(label="Copiar resultado", command=self.copy)
+        edit.add_command(label="Limpar histórico", command=self.clear_history)
+        view = section("Exibir")
+        view.add_command(label="Tema claro" if self.dark else "Tema escuro", command=self.toggle_theme)
+        tools = section("Ferramentas")
+        tools.add_command(label="Estatística e gráficos", command=self.open_workbench)
+        tools.add_command(label="Usar radianos" if self.degrees else "Usar graus", command=self.toggle_angle)
+        tools.add_command(label="Limpar memória", command=lambda: self.press("MC"))
+        help_menu = section("Ajuda")
+        help_menu.add_command(label="Guia rápido", accelerator="F1", command=self.help_dialog)
+        help_menu.add_command(label="Sobre a calculadora", command=self.about)
+
+    def help_dialog(self):
+        messagebox.showinfo("Guia rápido",
+            "Enter calcula e Esc limpa a expressão.\n"
+            "Use ponto ou vírgula decimal, sem separar milhares.\n"
+            "Exemplos em graus (DEG)\n"
+            "  sin(30) + sqrt(144) = 12,5\n  200 × 10% = 20\n"
+            "Use * para multiplicar e ^ para potências.\n"
+            "Após =, x² eleva o resultado inteiro ao quadrado.\n"
+            "Dê dois cliques no histórico para recuperar uma conta.",
+            parent=self.root)
+
+    def about(self):
+        messagebox.showinfo("Sobre a calculadora",
+            "UrbanMind Scientific Calculator\nVersão "+VERSION+
+            "\n\n© 2026 UrbanMind AI Labs\nLicença MIT\n\n"
+            "github.com/urbanmind-software/urbanmind-calculator", parent=self.root)
+
     def render(self):
-        for child in self.root.winfo_children(): child.destroy()
+        for child in self.root.winfo_children():
+            if not isinstance(child, tk.Toplevel):
+                child.destroy()
+        self.menus()
         c=DARK if self.dark else LIGHT
         self.c=c
         self.root.configure(bg=c["bg"])
@@ -95,7 +147,7 @@ class Calculator:
     def toggle_angle(self):
         self.degrees=not self.degrees;self.status.set("Ângulos em "+("graus" if self.degrees else "radianos"));self.render()
     def on_key(self,event):
-        if self.completed and event.char and (event.char.isdigit() or event.char.isalpha() or event.char in ".("):
+        if self.completed and event.char and (event.char.isdigit() or event.char.isalpha() or event.char in ".,("):
             self.expr.set("");self.completed=False
         elif event.char and event.char in "+-*/^%":
             self.completed=False
@@ -111,6 +163,11 @@ class Calculator:
     def press(self,k):
         if k=="=": self.calculate()
         elif k=="AC": self.expr.set("");self.result.set("0");self.status.set("Pronto");self.completed=False
+        elif k in ("x²","xʸ") and self.completed:
+            self.expr.set("("+format_result(self.ans)+")"+TOKENS[k])
+            self.completed=False
+            self.entry.icursor("end")
+            self.entry.focus_set()
         elif k=="DEL":
             self.completed=False
             try:self.entry.delete("sel.first","sel.last")
@@ -121,7 +178,7 @@ class Calculator:
         elif k=="MR":self.insert(format_result(self.memory))
         elif k in ("M+","M−"):
             try:
-                value=evaluate(self.expr.get(),self.degrees,self.ans)
+                value=evaluate(self.expr.get().replace(",", "."),self.degrees,self.ans)
                 self.memory+=value if k=="M+" else -value
                 self.status.set("Memória: "+format_result(self.memory))
             except CalcError as e:self.status.set(str(e))
@@ -130,7 +187,7 @@ class Calculator:
     def calculate(self):
         original=self.expr.get()
         try:
-            value=evaluate(original,self.degrees,self.ans)
+            value=evaluate(original.replace(",", "."),self.degrees,self.ans)
             self.ans=value
             result=format_result(value)
             self.result.set(result)
