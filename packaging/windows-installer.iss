@@ -1,12 +1,12 @@
 [Setup]
 AppId=UrbanMindScientificCalculator
 AppName=UrbanMind Calculator
-AppVersion=0.3.0-rc1
+AppVersion=0.3.0
 DefaultDirName={localappdata}\Programs\UrbanMind Calculator
 DefaultGroupName=UrbanMind Calculator
 PrivilegesRequired=lowest
 OutputDir=..\dist
-OutputBaseFilename=UrbanMindCalculator-0.3.0-rc1-Setup
+OutputBaseFilename=UrbanMindCalculator-0.3.0-Setup
 Compression=lzma2
 SolidCompression=yes
 UninstallDisplayIcon={app}\UrbanMindCalculator.exe

@@ -25,7 +25,7 @@ jobs:
           APK=android/app/build/outputs/apk/debug/app-debug.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           mkdir -p dist
-          cp "$APK" dist/urbanmind-calculator-0.3.0-rc1-test.apk
+          cp "$APK" dist/urbanmind-calculator-0.3.0-test.apk
           (cd dist && sha256sum *.apk > android-SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
         with:

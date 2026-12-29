@@ -17,9 +17,9 @@ jobs:
           npm install --no-save playwright@1.51.1
           npx playwright install --with-deps chromium
           node mobile/browser-test.js
-      - run: cp mobile/index.html urbanmind-calculator-0.3.0-rc1.html
+      - run: cp mobile/index.html urbanmind-calculator-0.3.0.html
       - uses: actions/upload-artifact@v4
         with:
           name: html-offline
-          path: urbanmind-calculator-0.3.0-rc1.html
+          path: urbanmind-calculator-0.3.0.html
           if-no-files-found: error

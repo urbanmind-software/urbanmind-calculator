@@ -1,0 +1,47 @@
+name: Publish UrbanMind Calculator 0.3.0
+on:
+  push:
+    branches: [main]
+    paths: [releases/0.3.0.md]
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: publish-urbanmind-030
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    env:
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Collect tested packages from the exact development commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir dist
+          for workflow in build.yml android.yml static.yml; do
+            run=$(gh api "repos/$GH_REPO/actions/workflows/$workflow/runs?branch=development%2Fv0.3.0&head_sha=$GITHUB_SHA&status=success&event=push" --jq '.workflow_runs[0].id')
+            test -n "$run"
+            if [ "$workflow" = build.yml ]; then
+              gh run download "$run" -n linux-deb -D dist
+              gh run download "$run" -n windows-installer -D dist
+            fi
+          done
+          cp mobile/index.html dist/urbanmind-calculator-0.3.0.html
+          gh api "repos/$GH_REPO/actions/artifacts/18117005906/zip" > android.zip
+          echo 'c0ecd1269c7d8a93b0409309f856ebafe6d282332f24878c3d97acb68181e92d  android.zip' | sha256sum -c -
+          unzip -p android.zip urbanmind-calculator-0.3.0-rc1-test.apk > dist/urbanmind-calculator-0.3.0-rc1-test.apk
+          cd dist
+          for file in urbanmind-calculator_0.3.0_all.deb UrbanMindCalculator-0.3.0-Setup.exe urbanmind-calculator-0.3.0.html urbanmind-calculator-0.3.0-rc1-test.apk; do
+            test -s "$file"
+            sha256sum "$file" >> SHA256SUMS.txt
+          done
+          sha256sum -c SHA256SUMS.txt
+      - name: Publish the tested commit and downloads
+        run: |
+          gh release create v0.3.0 dist/* --target "$GITHUB_SHA" --title "UrbanMind Calculator 0.3.0" --notes-file releases/0.3.0.md
+          gh release view v0.3.0 --json url,assets,isDraft,isPrerelease --jq '{url,isDraft,isPrerelease,files:[.assets[].name]}'

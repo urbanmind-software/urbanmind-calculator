@@ -598,7 +598,7 @@ class Desktop:
             self.info_window("Atalhos","Ctrl+1 a Ctrl+5    Modalidades\n"+"\n".join(k+"    "+n for k,n in self.keys))
         cmd(help_menu,"Atalhos de teclado|Keyboard shortcuts|Atajos",shortcuts,"Ctrl+slash")
         note(help_menu,"Funções e exemplos|Functions and examples|Funciones y ejemplos",REFERENCE)
-        note(help_menu,"Novidades|What's new|Novedades","0.3.0-rc1 • Cinco áreas integradas, sessões, exportação e ferramentas.")
+        note(help_menu,"Novidades|What's new|Novedades","0.3.0 • Cinco áreas integradas, sessões, exportação e ferramentas.")
         cmd(help_menu,"Versões no GitHub…|GitHub releases…|Versiones en GitHub…",lambda:self.visit(REPO+"/releases"))
         cmd(help_menu,"Reportar problema…|Report issue…|Informar de un problema…",lambda:self.visit(REPO+"/issues"))
         note(help_menu,"Licença MIT|MIT License|Licencia MIT",LICENCE)

@@ -6,7 +6,7 @@ from tkinter import messagebox, ttk
 from engine import evaluate, format_result, CalcError
 from scientific_ui import Workbench
 
-VERSION="0.3.0-rc1"
+VERSION="0.3.0"
 DARK={"bg":"#111822","panel":"#1b2533","entry":"#0b121b","fg":"#e7edf4","muted":"#9aabbe","key":"#273749","num":"#34465a","accent":"#117d68","danger":"#853b48","active":"#456780"}
 LIGHT={"bg":"#eaf0f5","panel":"#ffffff","entry":"#f5f8fa","fg":"#172638","muted":"#52667c","key":"#dce6ef","num":"#edf2f7","accent":"#117d68","danger":"#ad4350","active":"#bfd1e1"}
 STANDARD_KEYS = [

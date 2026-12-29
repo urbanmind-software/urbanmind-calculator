@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-version=0.3.0~rc1
+version=0.3.0
 out="${1:-$(pwd)/dist}"
 mkdir -p "$out"
 work="$(mktemp -d)"
@@ -28,4 +28,4 @@ EOF
 chmod 755 "$pkg/usr/bin/urbanmind-calculator"
 install -m 644 packaging/urbanmind-calculator.desktop "$pkg/usr/share/applications/"
 install -m 644 packaging/urbanmind-calculator.svg "$pkg/usr/share/icons/hicolor/scalable/apps/"
-dpkg-deb --root-owner-group --build "$pkg" "$out/urbanmind-calculator_0.3.0-rc1_all.deb"
+dpkg-deb --root-owner-group --build "$pkg" "$out/urbanmind-calculator_0.3.0_all.deb"

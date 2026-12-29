@@ -1,4 +1,4 @@
-# UrbanMind Calculator 0.3.0-rc1
+# UrbanMind Calculator 0.3.0
 
 Aplicativo desktop offline em Python e Tkinter, com calculadora científica
 e estação de análise estatística. Não exige bibliotecas Python externas.
@@ -7,7 +7,7 @@ e estação de análise estatística. Não exige bibliotecas Python externas.
 
 Abra o pacote .deb no instalador gráfico ou use na pasta de download:
 ```bash
-sudo apt install ./urbanmind-calculator_0.3.0-rc1_all.deb
+sudo apt install ./urbanmind-calculator_0.3.0_all.deb
 ```
 O nome do pacote é o mesmo da versão 0.1.0, portanto a instalação atualiza a
 versão anterior. Feche a calculadora antes de atualizar. Abra pelo menu de
@@ -60,6 +60,9 @@ A versão é um protótipo de cálculo exploratório, não aplicação certifica
 
 
 ## Acesso e distribuição
+
+Linux e HTML foram testados manualmente na RC1. Windows passou nos testes automatizados e aguarda teste manual. O APK fornecido é o de teste da RC1, validado em aparelho Android. Ele usa assinatura temporária e não é um instalador estável para distribuição em loja.
+
 
 - [Abrir no navegador](https://urbanmind-software.github.io/urbanmind-calculator/mobile/)
 - [Downloads publicados](https://github.com/urbanmind-software/urbanmind-calculator/releases)
