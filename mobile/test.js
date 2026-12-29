@@ -61,3 +61,35 @@ switchMode("standard");
 switchMode("scientific");
 assert.ok(buttons.some(b=>b.textContent==="RAD"));
 console.log("Mode switching tests passed.");
+
+for(const mode of [0,1]){
+  for(const months of [1,12,360,600]){
+    for(const rate of [0,1,"2,75"]){
+      const rows=m.finance(mode,"10000,01",rate,months).slice(5);
+      assert.equal(rows.length,months);
+      assert.equal(rows[months-1][4],"0,00");
+      assert.equal(rows.reduce((s,row)=>s+Number(row[3].replace(",","")),0),1000001);
+    }
+  }
+}
+assert.equal(m.finance(0,10000,1,12)[0][1],"888,49");
+assert.equal(m.finance(1,10000,1,12)[0][1],"933,33");
+assert.equal(m.finance(5,10000,1,12,100)[2][1],"12536,50");
+assert.equal(m.finance(5,100,0,12,10)[2][1],"220,00");
+assert.throws(()=>m.finance(0,100,1,0));
+assert.throws(()=>m.finance(9,100,110,0));
+console.log("Finance tests passed.");
+
+context.document.createElement=()=>({append(child){this.firstChild??=child}});
+let copied="";
+context.window.UrbanMindNative={copy:t=>{copied=t}};
+for(const [id,v] of Object.entries({finMode:"1",finAmount:"10000",finRate:"1",finMonths:"12",finDeposit:"0"})){
+  element(id).value=v;
+}
+element("finMode").onchange();
+element("finCopy").onclick();
+assert.ok(copied.includes("Financiamento SAC"));
+assert.ok(copied.endsWith(";0,00"));
+element("finMonths").oninput();
+assert.equal(element("finCopy").disabled,true);
+console.log("CSV copy test passed.");

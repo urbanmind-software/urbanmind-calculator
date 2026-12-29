@@ -8,7 +8,7 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 pkg="$work/pkg"
 mkdir -p "$pkg"/{DEBIAN,usr/bin,usr/share/urbanmind-calculator,usr/share/applications,usr/share/icons/hicolor/scalable/apps,usr/share/doc/urbanmind-calculator}
-install -m 644 app.py engine.py analytics.py scientific_ui.py "$pkg/usr/share/urbanmind-calculator/"
+install -m 644 app.py finance.py engine.py analytics.py scientific_ui.py "$pkg/usr/share/urbanmind-calculator/"
 install -m 644 LICENSE README.md "$pkg/usr/share/doc/urbanmind-calculator/"
 cat > "$pkg/DEBIAN/control" <<EOF
 Package: urbanmind-calculator

@@ -76,6 +76,7 @@ class Calculator:
         view.add_separator()
         view.add_command(label="Tema claro" if self.dark else "Tema escuro", command=self.toggle_theme)
         tools = section("Ferramentas")
+        tools.add_command(label="Calculadora financeira…", command=self.open_finance)
         tools.add_command(label="Estatística e gráficos", command=self.open_workbench)
         tools.add_command(label="Usar radianos" if self.degrees else "Usar graus", command=self.toggle_angle)
         tools.add_command(label="Limpar memória", command=lambda: self.press("MC"))
@@ -159,6 +160,14 @@ class Calculator:
         label(right,"Duplo clique para reutilizar uma expressão.",size=9,color=c["muted"],wraplength=260).pack(anchor="w",pady=(6,0))
         self.entry.focus_set()
         self.entry.icursor("end")
+    def open_finance(self):
+        from finance import FinanceWindow
+        if not getattr(self, "finance", None) or not self.finance.winfo_exists():
+            self.finance = FinanceWindow(self.root)
+        self.finance.deiconify()
+        self.finance.lift()
+        self.finance.focus_set()
+
     def open_workbench(self):
         if getattr(self,"workbench",None) and self.workbench.win.winfo_exists():
             self.workbench.win.lift();self.workbench.win.focus_set()

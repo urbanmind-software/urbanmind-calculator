@@ -1,6 +1,6 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111822"><title>UrbanMind Calculator</title><style>
 :root{color-scheme:dark;--bg:#111822;--panel:#1b2533;--key:#273749;--num:#34465a;--fg:#edf3fa;--muted:#9aabbe;--green:#14836e;--entry:#0b121b;--border:#334556}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px system-ui,sans-serif}body.light{color-scheme:light;--bg:#eaf0f5;--panel:#fff;--key:#dce6ef;--num:#edf2f7;--fg:#172638;--muted:#52667c;--entry:#f5f8fa;--border:#c2cfdb}main{max-width:680px;margin:auto;padding:16px 14px 30px}header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 18px}h1{font-size:23px;letter-spacing:-.7px;margin:0;font-weight:700}small,.muted{color:var(--muted);font-size:12px}header button{min-width:46px}button,input,textarea,select{font:inherit}button{color:var(--fg);border:0;border-radius:10px;background:var(--key);padding:11px 9px;cursor:pointer;min-height:43px;touch-action:manipulation}button:active{opacity:.65}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #39bda4;outline-offset:2px}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}.tabs button[aria-selected=true],.accent{background:var(--green);color:white}.screen{background:var(--entry);padding:16px;border:1px solid var(--border);border-radius:16px;margin-bottom:10px}#expr{width:100%;font-size:20px;text-align:right;background:transparent;border:0;color:var(--fg);padding:5px 0}#answer{font-size:39px;text-align:right;color:#43bba2;font-weight:500;overflow-wrap:anywhere;min-height:53px}.light #answer{color:#08715c}.keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.key{min-height:47px;padding:8px 3px;border-radius:8px}.num{background:var(--num)}.danger{background:#853b48;color:white}.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:10px 0}.row>*{flex:1}.status{min-height:22px;font-size:13px;color:var(--muted);margin:9px 0}.panel{background:var(--panel);border-radius:14px;padding:14px;margin-top:12px}.panel h2{font-size:16px;margin:0 0 10px}#hist{max-height:150px;overflow:auto}#hist button{width:100%;text-align:right;background:transparent;border-bottom:1px solid var(--border);border-radius:0;font-size:13px}label{display:block;color:var(--muted);font-size:13px;margin:9px 0 5px}textarea,input:not(#expr),select{background:var(--entry);color:var(--fg);border:1px solid var(--border);border-radius:9px;padding:10px;min-width:0}textarea{width:100%;min-height:75px;resize:vertical}input:not(#expr),select{width:100%}input[type=checkbox]{width:auto}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px 5px;border-bottom:1px solid var(--border);text-align:left;overflow-wrap:anywhere}td:not(:first-child),th:not(:first-child){text-align:right}canvas{width:100%;height:330px;background:var(--entry);border-radius:12px}section[hidden]{display:none}#file{font-size:12px}.compact{font-size:12px} @media(max-width:360px){main{padding:10px 8px}.key{font-size:13px}.tabs button{font-size:13px}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px system-ui,sans-serif}body.light{color-scheme:light;--bg:#eaf0f5;--panel:#fff;--key:#dce6ef;--num:#edf2f7;--fg:#172638;--muted:#52667c;--entry:#f5f8fa;--border:#c2cfdb}main{max-width:680px;margin:auto;padding:16px 14px 30px}header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 18px}h1{font-size:23px;letter-spacing:-.7px;margin:0;font-weight:700}small,.muted{color:var(--muted);font-size:12px}header button{min-width:46px}button,input,textarea,select{font:inherit}button{color:var(--fg);border:0;border-radius:10px;background:var(--key);padding:11px 9px;cursor:pointer;min-height:43px;touch-action:manipulation}button:active{opacity:.65}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #39bda4;outline-offset:2px}.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:14px}.tabs button[aria-selected=true],.accent{background:var(--green);color:white}.screen{background:var(--entry);padding:16px;border:1px solid var(--border);border-radius:16px;margin-bottom:10px}#expr{width:100%;font-size:20px;text-align:right;background:transparent;border:0;color:var(--fg);padding:5px 0}#answer{font-size:39px;text-align:right;color:#43bba2;font-weight:500;overflow-wrap:anywhere;min-height:53px}.light #answer{color:#08715c}.keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.key{min-height:47px;padding:8px 3px;border-radius:8px}.num{background:var(--num)}.danger{background:#853b48;color:white}.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:10px 0}.row>*{flex:1}.status{min-height:22px;font-size:13px;color:var(--muted);margin:9px 0}.panel{background:var(--panel);border-radius:14px;padding:14px;margin-top:12px}.panel h2{font-size:16px;margin:0 0 10px}#hist{max-height:150px;overflow:auto}#hist button{width:100%;text-align:right;background:transparent;border-bottom:1px solid var(--border);border-radius:0;font-size:13px}label{display:block;color:var(--muted);font-size:13px;margin:9px 0 5px}textarea,input:not(#expr),select{background:var(--entry);color:var(--fg);border:1px solid var(--border);border-radius:9px;padding:10px;min-width:0}textarea{width:100%;min-height:75px;resize:vertical}input:not(#expr),select{width:100%}input[type=checkbox]{width:auto}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px 5px;border-bottom:1px solid var(--border);text-align:left;overflow-wrap:anywhere}td:not(:first-child),th:not(:first-child){text-align:right}canvas{width:100%;height:330px;background:var(--entry);border-radius:12px}section[hidden]{display:none}#file{font-size:12px}.compact{font-size:12px} @media(max-width:360px){main{padding:10px 8px}.key{font-size:13px}.tabs button{font-size:13px}}
 </style></head><body><main><header><div><h1>UrbanMind</h1><small>SCIENTIFIC CALCULATOR · 0.3.0-dev</small></div><button id="theme" aria-label="Alternar tema">☀</button></header>
 <details class="panel">
   <summary style="cursor:pointer;padding:6px">Ajuda e sobre</summary>
@@ -9,7 +9,7 @@
   <strong>UrbanMind Scientific Calculator</strong><br>
   Versão 0.3.0-dev<br>© 2026 UrbanMind AI Labs · Licença MIT
   <p style="overflow-wrap:anywhere">github.com/urbanmind-software/urbanmind-calculator</p>
-</details><nav class="tabs" aria-label="Módulos"><button data-tab="calc" aria-selected="true">Calculadora</button><button data-tab="stats" aria-selected="false">Estatística</button><button data-tab="plots" aria-selected="false">Gráficos</button></nav>
+</details><nav class="tabs" aria-label="Módulos"><button data-tab="calc" aria-selected="true">Calculadora</button><button data-tab="stats" aria-selected="false">Estatística</button><button data-tab="plots" aria-selected="false">Gráficos</button><button data-tab="fin" aria-selected="false">Finanças</button></nav>
 <section id="calc">
 <label for="keypadMode" style="display:flex;align-items:center;gap:12px;margin:0 0 12px">Teclado
 <select id="keypadMode" style="flex:1">
@@ -18,7 +18,17 @@
 </select></label><div class="screen"><input id="expr" aria-label="Expressão matemática" autocomplete="off" spellcheck="false" inputmode="none"><div id="answer" aria-live="polite">0</div><div class="muted" id="modeLabel">DEG · graus</div></div><div class="keys" id="keys"></div><div class="status" id="msg">Pronto</div><div class="panel"><h2>Histórico</h2><div id="hist"></div><div class="row"><button id="copy">Copiar</button><button id="clearHist">Limpar histórico</button></div></div></section>
 <section id="stats" hidden><div class="panel"><h2>Dados numéricos</h2><label for="x">Variável X</label><textarea id="x" placeholder="1; 2; 3; 4; 5"></textarea><label for="y">Variável Y (opcional)</label><textarea id="y" placeholder="3; 5; 7; 9; 11"></textarea><label><input id="comma" type="checkbox"> Vírgula decimal (separe valores com ; ou linhas)</label><div class="row"><button id="example">Exemplo</button><button class="accent" id="compute">Calcular</button></div><label for="percent">Percentil personalizado (0 a 100)</label><input id="percent" type="number" value="95" min="0" max="100"><label for="csvtext">CSV (cole texto com cabeçalho opcional)</label><textarea id="csvtext" placeholder="receita;despesa&#10;10;5&#10;20;8"></textarea><div class="row"><select id="separator" aria-label="Separador CSV"><option value=";">Separador ;</option><option value=",">Separador ,</option><option value="&#9;">Tabulação</option></select><button id="readcsv">Ler colunas</button></div><label><input type="checkbox" id="header" checked> Primeira linha é cabeçalho</label><div class="row"><select id="colx" aria-label="Coluna X"></select><select id="coly" aria-label="Coluna Y"></select><button id="usecsv">Importar</button></div></div><div class="status" id="statmsg"></div><div class="panel"><h2>Resultados</h2><table><thead><tr><th>Indicador</th><th>X / modelo</th><th>Y</th></tr></thead><tbody id="results"></tbody></table><div class="row"><button id="export">Copiar CSV</button><button id="clearData">Limpar dados</button></div></div></section>
 <section id="plots" hidden><div class="panel"><h2>Visualização</h2><select id="kind"><option>Histograma</option><option>Boxplot</option><option>Dispersão X/Y</option><option>Função matemática</option></select><label for="bins">Classes (histograma)</label><input id="bins" type="number" min="1" max="100" value="10"><label for="fn">f(x) — radianos</label><input id="fn" value="x^2"><div class="row"><div><label for="xmin">X mínimo</label><input id="xmin" value="-10"></div><div><label for="xmax">X máximo</label><input id="xmax" value="10"></div></div><button class="accent" id="draw" style="width:100%">Gerar gráfico</button></div><div class="status" id="plotmsg">Histograma e boxplot usam X; dispersão usa X e Y.</div><canvas id="chart" aria-label="Gráfico científico"></canvas></section>
-</main><script>
+<section id="fin" hidden><div class="panel">
+<h2>Calculadora financeira</h2>
+<label for="finMode">Operação</label><select id="finMode"><option value="0">Financiamento Price</option><option value="1">Financiamento SAC</option><option value="2">Juros simples</option><option value="3">Juros compostos / valor futuro</option><option value="4">Valor presente</option><option value="5">Investimento com aportes</option><option value="6">Taxa mensal → anual</option><option value="7">Taxa anual → mensal</option><option value="8">Correção monetária</option><option value="9">Desconto</option></select>
+<label for="finAmount" id="finAmountLabel">Valor (R$)</label><input id="finAmount" inputmode="decimal" value="10000" ><label for="finRate" id="finRateLabel">Taxa mensal (%)</label><input id="finRate" inputmode="decimal" value="1" ><label for="finMonths" id="finMonthsLabel">Meses</label><input id="finMonths" inputmode="decimal" value="12" ><label for="finDeposit" id="finDepositLabel">Aporte mensal (R$)</label><input id="finDeposit" inputmode="decimal" value="100" disabled>
+<p class="muted" id="finHint">Simulação sem tarifas, seguros ou tributos. Valores em reais. Não use separador de milhar. Parcelas no fim do mês. Arredondamento em centavos.</p>
+<button class="accent" id="finGo">Calcular</button>
+<button id="finCopy">Copiar CSV</button>
+<button id="finDownload">Baixar CSV</button>
+<p role="status" id="finMsg"></p>
+<div style="overflow:auto;max-height:55vh"><table id="finResults"></table></div>
+</div></section></main><script>
 "use strict";
 function evaluate(source,deg=true,ans=0,x){
  let s=source.trim().replaceAll("×","*").replaceAll("÷","/").replaceAll("−","-").replaceAll("π","pi").replaceAll("**","^");
@@ -42,7 +52,59 @@ function percentile(a,p){if(!Number.isFinite(p)||p<0||p>100)throw Error("Percent
 function describe(a,p=95){let n=a.length,m=mean(a),ss=a.reduce((s,x)=>s+(x-m)**2,0),min=Math.min(...a),max=Math.max(...a),q1=percentile(a,25),q3=percentile(a,75),counts=new Map();a.forEach(x=>counts.set(x,(counts.get(x)||0)+1));let top=Math.max(...counts.values()),mode=top===1&&n>1?"Sem moda":[...counts].filter(v=>v[1]===top).slice(0,8).map(v=>fmt(v[0])).join("; ");return {"n":n,"Soma":a.reduce((s,x)=>s+x,0),"Média":m,"Mediana":percentile(a,50),"Moda":mode,"Mínimo":min,"Máximo":max,"Amplitude":max-min,"Q1":q1,"Q3":q3,"IQR":q3-q1,"Variância populacional":ss/n,"Desvio padrão populacional":Math.sqrt(ss/n),"Variância amostral":n>1?ss/(n-1):null,"Desvio padrão amostral":n>1?Math.sqrt(ss/(n-1)):null,"P10":percentile(a,10),"P90":percentile(a,90),["P"+p]:percentile(a,p)}}
 function model(x,y){if(x.length!==y.length||x.length<2)throw Error("X e Y precisam ter o mesmo tamanho (n ≥ 2).");let mx=mean(x),my=mean(y),xx=0,yy=0,xy=0;x.forEach((v,i)=>{let a=v-mx,b=y[i]-my;xx+=a*a;yy+=b*b;xy+=a*b});let r=xx&&yy?Math.max(-1,Math.min(1,xy/Math.sqrt(xx)/Math.sqrt(yy))):null,b=xx?xy/xx:null;return {"Pares":x.length,"Covariância amostral":xy/(x.length-1),"Covariância populacional":xy/x.length,"Pearson r":r,"Inclinação (b)":b,"Intercepto (a)":b===null?null:my-b*mx,"R²":r===null?null:r*r}}
 function csvRows(t,sep){let rows=[],row=[],cell="",quoted=false;for(let i=0;i<t.length;i++){let c=t[i];if(quoted){if(c==='"'&&t[i+1]==='"'){cell+='"';i++}else if(c==='"')quoted=false;else cell+=c}else if(c==='"'&&cell==="")quoted=true;else if(c===sep){row.push(cell);cell=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;row.push(cell);if(row.some(v=>v.trim()))rows.push(row);row=[];cell=""}else cell+=c}if(quoted)throw Error("Aspas CSV não fechadas.");row.push(cell);if(row.some(v=>v.trim()))rows.push(row);if(!rows.length||rows.length>10001||rows.some(r=>r.length!==rows[0].length))throw Error("CSV vazio, grande ou com colunas inconsistentes.");return rows}
-if(typeof module!=="undefined")module.exports={evaluate,values,percentile,describe,model,csvRows};
+const finModes = ["Financiamento Price","Financiamento SAC","Juros simples",
+  "Juros compostos / valor futuro","Valor presente","Investimento com aportes",
+  "Taxa mensal → anual","Taxa anual → mensal","Correção monetária","Desconto"];
+function finance(m, amount, percent, term, deposit="0"){
+  function read(v,places){
+    const s=String(v).trim().replace(",",".");
+    if(!/^-?\d{1,12}(\.\d+)?$/.test(s)||(s.split(".")[1]||"").length>places)
+      throw Error("Valor inválido. Use até "+places+" casas decimais.");
+    return BigInt(s.replace(".",""))*10n**BigInt(places-(s.split(".")[1]||"").length);
+  }
+  const round=(a,b)=>(2n*a+b)/(2n*b);
+  const cash=a=>{
+    if(a>=100000000000000n)throw Error("Valor fora do limite de 12 dígitos inteiros.");
+    return String(a/100n)+","+String(a%100n).padStart(2,"0");
+  };
+  const d=100000000n, r=read(percent,6), g=d+r;
+  if(r<(m===8?-d:0n)||r>(m===9?d:100n*d))throw Error("Percentual fora do intervalo permitido.");
+  if(m===6||m===7){
+    const eff=100*Math.expm1(Math.log1p(Number(r)/1e8)*(m===6?12:1/12));
+    return [[m===6?"Taxa anual efetiva":"Taxa mensal efetiva",eff.toFixed(8).replace(".",",")+"%"]];
+  }
+  const a=read(amount,2);
+  if(a<0n||(m<2&&!a))throw Error("Informe um valor válido e financiamento positivo.");
+  if(m<6&&(!/^\d{1,3}$/.test(String(term).trim())||+term<1||+term>600))
+    throw Error("Prazo de 1 a 600 meses inteiros.");
+  const n=m<6?BigInt(String(term).trim()):1n, G=g**n, D=d**n;
+  if(m<2){
+    let balance=a, total=0n, power=D;
+    const rows=[["Mês","Parcela","Juros","Amortização","Saldo"]];
+    for(let i=1n;i<=n;i++){
+      power=power/d*g;
+      const next=m===0&&r?round(a*(G-power),G-D):round(a*(n-i),n);
+      const amort=balance-next, interest=round(balance*r,d), payment=amort+interest;
+      rows.push([String(i),...[payment,interest,amort,next].map(cash)]);
+      total+=payment;
+      balance=next;
+    }
+    return [["Primeira parcela",rows[1][1]],["Última parcela",rows[rows.length-1][1]],
+      ["Juros totais",cash(total-a)],["Total pago",cash(total)],...rows];
+  }
+  if(m===4)return [["Valor presente",cash(round(a*D,G))]];
+  if(m===8||m===9){
+    const end=m===8?round(a*g,d):a-round(a*r,d);
+    return [[m===8?"Valor corrigido":"Preço final",cash(end)],
+      [m===8?"Variação absoluta":"Desconto",cash(end>a?end-a:a-end)]];
+  }
+  const b=m===5?read(deposit,2):0n;
+  if(b<0n)throw Error("O aporte não pode ser negativo.");
+  const invested=a+b*n;
+  const end=m===2?round(a*(d+r*n),d):r?round(a*G*r+b*(G-D)*d,D*r):invested;
+  return [["Capital aplicado",cash(invested)],["Juros",cash(end-invested)],["Valor futuro",cash(end)]];
+}
+if(typeof module!=="undefined")module.exports={finance,evaluate,values,percentile,describe,model,csvRows};
 if(typeof document!=="undefined"){
 const $=id=>document.getElementById(id),q=s=>document.querySelectorAll(s);let deg=true,mem=0,ans=0,done=false,history=[],resultRows=[],csvState=null,chartState=null;
 function message(id,t){$(id).textContent=t}function showResult(){try{let original=$("expr").value,v=evaluate(original.replaceAll(",","."),deg,ans);ans=v;let f=fmt(v);$("answer").textContent=f;$("expr").value=f;done=true;history.unshift([original,f]);history=history.slice(0,50);renderHist();message("msg","Resultado calculado")}catch(e){message("msg",e.message);$("answer").textContent="Erro";done=false}}
@@ -85,6 +147,59 @@ $("keypadMode").onchange = renderKeys;
 renderKeys();
 $("expr").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();showResult()}});$("expr").addEventListener("input",()=>done=false);$("theme").onclick=()=>document.body.classList.toggle("light");$("clearHist").onclick=()=>{history=[];renderHist()};
 async function copy(t,id){try{if(window.UrbanMindNative){window.UrbanMindNative.copy(t);message(id,"Copiado.");return}await navigator.clipboard.writeText(t);message(id,"Copiado.")}catch{let a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();let ok=document.execCommand("copy");a.remove();message(id,ok?"Copiado.":"Selecione e copie manualmente.")}}
+const finFields=["finAmount","finRate","finMonths","finDeposit"];
+let finCSV="";
+function clearFinance(){
+  $("finResults").replaceChildren();
+  $("finMsg").textContent="";
+  finCSV="";
+  $("finCopy").disabled=$("finDownload").disabled=true;
+}
+function runFinance(){
+  clearFinance();
+  try{
+    const m=Number($("finMode").value);
+    const rows=finance(m,...finFields.map(id=>$(id).value));
+    const inputs=finFields.filter(id=>!$(id).disabled).map(id=>
+      [$(id+"Label").textContent,$(id).value.trim().replace(".",",")]);
+    finCSV=[["Operação",finModes[m]],[$("finHint").textContent],...inputs,...rows]
+      .map(row=>row.join(";")).join("\r\n");
+    for(const row of rows){
+      const tr=document.createElement("tr");
+      for(const val of row){
+        const cell=document.createElement(row[0]==="Mês"?"th":"td");
+        cell.textContent=val;
+        tr.append(cell);
+      }
+      if(row.length===2)tr.firstChild.colSpan=4;
+      $("finResults").append(tr);
+    }
+    $("finCopy").disabled=$("finDownload").disabled=false;
+  }catch(e){message("finMsg",e.message)}
+}
+function setupFinance(){
+  const m=Number($("finMode").value);
+  finFields.forEach((id,i)=>$(id).disabled=![m!==6&&m!==7,true,m<6,m===5][i]);
+  $("finAmountLabel").textContent=m===4?"Valor futuro (R$)":"Valor (R$)";
+  $("finRateLabel").textContent=({7:"Taxa anual (%)",8:"Índice acumulado (%)",9:"Desconto (%)"})[m]||"Taxa mensal (%)";
+  $("finHint").textContent="Simulação sem tarifas, seguros ou tributos. Valores em reais. Não use separador de milhar. "+
+    (m<2?"Parcelas no fim do mês. Arredondamento em centavos.":m===5?"Aportes no fim do mês.":"");
+  runFinance();
+}
+finFields.forEach(id=>$(id).oninput=clearFinance);
+$("finMode").onchange=setupFinance;
+$("finGo").onclick=runFinance;
+$("finCopy").onclick=()=>copy(finCSV,"finMsg");
+$("finDownload").hidden=!!window.UrbanMindNative;
+$("finDownload").onclick=()=>{
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(new Blob(["\uFEFF",finCSV],{type:"text/csv;charset=utf-8"}));
+  link.download="urbanmind-financas.csv";
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+};
+$("finMode").value="0";
+clearFinance();
 $("copy").onclick=()=>copy($("answer").textContent,"msg");
 q("[data-tab]").forEach(b=>b.onclick=()=>{q("[data-tab]").forEach(a=>{a.setAttribute("aria-selected",a===b);$(a.dataset.tab).hidden=a!==b});if(b.dataset.tab==="plots"&&chartState)drawChart(chartState)});
 function inputData(){let comma=$("comma").checked;return [values($("x").value,comma),$("y").value.trim()?values($("y").value,comma):[]]}
