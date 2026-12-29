@@ -1,21 +1,77 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111822"><title>UrbanMind Calculator</title><style>
 :root{color-scheme:dark;--bg:#111822;--panel:#1b2533;--key:#273749;--num:#34465a;--fg:#edf3fa;--muted:#9aabbe;--green:#14836e;--entry:#0b121b;--border:#334556}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px system-ui,sans-serif}body.light{color-scheme:light;--bg:#eaf0f5;--panel:#fff;--key:#dce6ef;--num:#edf2f7;--fg:#172638;--muted:#52667c;--entry:#f5f8fa;--border:#c2cfdb}main{max-width:680px;margin:auto;padding:16px 14px 30px}header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 18px}h1{font-size:23px;letter-spacing:-.7px;margin:0;font-weight:700}small,.muted{color:var(--muted);font-size:12px}header button{min-width:46px}button,input,textarea,select{font:inherit}button{color:var(--fg);border:0;border-radius:10px;background:var(--key);padding:11px 9px;cursor:pointer;min-height:43px;touch-action:manipulation}button:active{opacity:.65}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #39bda4;outline-offset:2px}.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:14px}.tabs button[aria-selected=true],.accent{background:var(--green);color:white}.screen{background:var(--entry);padding:16px;border:1px solid var(--border);border-radius:16px;margin-bottom:10px}#expr{width:100%;font-size:20px;text-align:right;background:transparent;border:0;color:var(--fg);padding:5px 0}#answer{font-size:39px;text-align:right;color:#43bba2;font-weight:500;overflow-wrap:anywhere;min-height:53px}.light #answer{color:#08715c}.keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.key{min-height:47px;padding:8px 3px;border-radius:8px}.num{background:var(--num)}.danger{background:#853b48;color:white}.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:10px 0}.row>*{flex:1}.status{min-height:22px;font-size:13px;color:var(--muted);margin:9px 0}.panel{background:var(--panel);border-radius:14px;padding:14px;margin-top:12px}.panel h2{font-size:16px;margin:0 0 10px}#hist{max-height:150px;overflow:auto}#hist button{width:100%;text-align:right;background:transparent;border-bottom:1px solid var(--border);border-radius:0;font-size:13px}label{display:block;color:var(--muted);font-size:13px;margin:9px 0 5px}textarea,input:not(#expr),select{background:var(--entry);color:var(--fg);border:1px solid var(--border);border-radius:9px;padding:10px;min-width:0}textarea{width:100%;min-height:75px;resize:vertical}input:not(#expr),select{width:100%}input[type=checkbox]{width:auto}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px 5px;border-bottom:1px solid var(--border);text-align:left;overflow-wrap:anywhere}td:not(:first-child),th:not(:first-child){text-align:right}canvas{width:100%;height:330px;background:var(--entry);border-radius:12px}section[hidden]{display:none}#file{font-size:12px}.compact{font-size:12px} @media(max-width:360px){main{padding:10px 8px}.key{font-size:13px}.tabs button{font-size:13px}}
-</style></head><body><main><header><div><h1>UrbanMind</h1><small>SCIENTIFIC CALCULATOR · 0.3.0-dev</small></div><button id="theme" aria-label="Alternar tema">☀</button></header>
-<details class="panel">
-  <summary style="cursor:pointer;padding:6px">Ajuda e sobre</summary>
-  <p>Use ponto ou vírgula decimal, sem separar milhares. Em graus, sin(30) = 0,5. Para calcular 10% de 200, digite 200 × 10% e toque em =.</p>
-  <p>Após =, x² eleva o resultado inteiro ao quadrado. AC limpa a conta.</p>
-  <strong>UrbanMind Scientific Calculator</strong><br>
-  Versão 0.3.0-dev<br>© 2026 UrbanMind AI Labs · Licença MIT
-  <p style="overflow-wrap:anywhere">github.com/urbanmind-software/urbanmind-calculator</p>
-</details><nav class="tabs" aria-label="Módulos"><button data-tab="calc" aria-selected="true">Calculadora</button><button data-tab="stats" aria-selected="false">Estatística</button><button data-tab="plots" aria-selected="false">Gráficos</button><button data-tab="fin" aria-selected="false">Finanças</button></nav>
+[hidden]{display:none!important}#mast{position:sticky;top:0;background:var(--bg);padding:8px 0 10px;z-index:5;border-bottom:1px solid var(--border);margin-bottom:10px}header{margin:0 0 8px}h1 span{color:#43bba2;font-weight:500}.light h1 span{color:#08715c}.switch{display:flex;gap:8px}.switch select{flex:1;font-weight:600}.switch button{padding-inline:18px}summary{padding:12px 3px;cursor:pointer;font-weight:600}details+details{border-top:1px solid var(--border)}details[open]{padding-bottom:8px}output,.mono{display:block;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}output{font-size:18px}#feedback{margin:0}#feedback:not(:empty){padding-top:10px}.contrast{--bg:#000!important;--panel:#101010!important;--entry:#000!important;--muted:#fff!important;--fg:#fff!important;--key:#383838!important;--border:#efefef!important;--num:#282828!important}#finResults td{white-space:nowrap}#finResults tr:nth-child(even){background:var(--entry)}#compare{overflow:auto}#compare svg{width:100%;height:80px}#compare p{margin-bottom:2px}#finResults tr:has(td[colspan]){font-weight:600}.key{font-size:16px}#keys.simple .key{font-size:20px;min-height:56px}#keys.simple{gap:8px}@media(max-width:370px){.key{font-size:13px}h1{font-size:19px}}@media print{#drawer,button,.keys,.switch,.status{display:none!important}main{max-width:none}#mast{position:static}body{background:white;color:black}#finResults{color:black}#finResults tr{background:white!important}#fin div{max-height:none!important;overflow:visible!important}}
+</style></head><body><main><div id="mast">
+<header><div><h1>UrbanMind <span>Calculator</span></h1><small>AI LABS · 0.3.0 RC1</small></div>
+<button id="theme" aria-label="Alternar tema">◐</button></header>
+<div class="switch"><select id="keypadMode" aria-label="Modalidade">
+<option value="standard">Padrão</option><option value="scientific" selected>Científica</option>
+<option value="fin">Financeira</option><option value="stats">Estatística</option><option value="plots">Gráficos</option>
+</select><button id="openMenu" aria-expanded="false" aria-controls="drawer">☰ Menu</button></div>
+</div>
+<div class="panel" id="drawer" hidden>
+<details><summary>Arquivo</summary><div class="row"><button id="saveLocal">Salvar sessão local</button><button id="loadLocal">Restaurar sessão</button><button id="forget">Apagar sessão</button></div>
+<p class="muted">Uma sessão por navegador ou aplicação. Os dados ficam neste dispositivo sem criptografia.</p>
+<div class="row"><button id="printPage">Imprimir / PDF</button><button id="csvAll">Copiar CSV</button></div></details>
+<details><summary>Editar</summary><div class="row"><button id="undo">Desfazer</button><button id="redo">Refazer</button><button id="clearCalc">Limpar conta</button><button id="clearMem">Limpar memória</button></div><small>Para os modos Padrão e Científica.</small></details>
+<details><summary>Exibir</summary><label><input type="checkbox" id="historyOn" checked> Exibir histórico</label><label><input type="checkbox" id="contrast"> Alto contraste</label><button id="expand">Tela cheia</button></details>
+<details><summary>Ferramentas</summary>
+<select id="tools" aria-label="Ferramenta"><option value="0">Conversor de unidades</option><option value="1">Moedas • cotação manual</option><option value="2">Datas</option><option value="3">Porcentagens</option><option value="4">Regra de três simples e composta</option><option value="5">Equações • ax² + bx + c = 0</option><option value="6">Matrizes</option><option value="7">Números aleatórios</option></select>
+<div id="units"><label>Grandeza<select id="quantity"></select></label><div class="row"><select id="src" aria-label="De"></select><select id="dst" aria-label="Para"></select></div></div>
+<div id="fields"></div><button id="solve" class="accent">Calcular</button><output id="solved" aria-live="polite"></output>
+<details><summary>Fórmulas e constantes</summary><div class="mono">Área do círculo = πr²
+Hipotenusa = √(a² + b²)
+Juros simples • M = C(1 + i n)
+Juros compostos • M = C(1 + i)ⁿ
+Taxa anual efetiva = (1 + taxa mensal)¹² − 1
+Média = soma dos valores / quantidade
+Variância amostral = Σ(x − média)² / (n − 1)
+As taxas nas fórmulas são frações. Exemplo: 1% = 0,01.
+
+π ≈ 3,141592653589793
+e ≈ 2,718281828459045
+φ ≈ 1,618033988749895
+Velocidade da luz no vácuo = 299 792 458 m/s
+Constante de Planck = 6,62607015 × 10⁻³⁴ J·s
+Carga elementar = 1,602176634 × 10⁻¹⁹ C</div></details>
+</details>
+<details><summary>Configurações</summary>
+<label>Idioma dos menus<select id="language"><option>Português</option><option>English</option><option>Español</option></select></label>
+<label>Ângulos<select id="angle"><option>DEG</option><option>RAD</option><option>GRAD</option></select></label>
+<label>Exibição do resultado<select id="precision"><option value="auto">Automática</option><option value="2">2 casas</option><option value="4">4 casas</option><option value="8">8 casas</option><option value="exp">Científica</option></select></label>
+<label><input type="checkbox" id="decimal"> Vírgula no resultado</label>
+</details>
+<details><summary>Ajuda e sobre</summary>
+<p>Alterne pelo seletor ou use Ctrl+1 a Ctrl+5. Para gerar gráficos, informe X e Y em Estatística. As funções do gráfico usam radianos.</p>
+<p>Em graus, sin(30) = 0,5. Para 10% de 200, use 200 × 10%. Use ponto ou vírgula decimal sem separar milhares.</p>
+<strong>UrbanMind Calculator · 0.3.0 RC1</strong><p>© 2026 UrbanMind AI Labs</p>
+<details><summary>Licença MIT</summary><div class="mono">MIT License
+
+Copyright (c) 2026 UrbanMind AI Labs
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</div></details></details>
+<p id="feedback" role="status"></p>
+</div>
 <section id="calc">
-<label for="keypadMode" style="display:flex;align-items:center;gap:12px;margin:0 0 12px">Teclado
-<select id="keypadMode" style="flex:1">
-  <option value="standard">Padrão</option>
-  <option value="scientific" selected>Científico</option>
-</select></label><div class="screen"><input id="expr" aria-label="Expressão matemática" autocomplete="off" spellcheck="false" inputmode="none"><div id="answer" aria-live="polite">0</div><div class="muted" id="modeLabel">DEG · graus</div></div><div class="keys" id="keys"></div><div class="status" id="msg">Pronto</div><div class="panel"><h2>Histórico</h2><div id="hist"></div><div class="row"><button id="copy">Copiar</button><button id="clearHist">Limpar histórico</button></div></div></section>
+<div class="screen"><input id="expr" aria-label="Expressão matemática" autocomplete="off" spellcheck="false" inputmode="none"><div id="answer" aria-live="polite">0</div><div class="muted" id="modeLabel">DEG · graus</div></div><div class="keys" id="keys"></div><div class="status" id="msg">Pronto</div><div class="panel" id="historyPanel"><h2>Histórico</h2><div id="hist"></div><div class="row"><button id="copy">Copiar</button><button id="clearHist">Limpar histórico</button></div></div></section>
 <section id="stats" hidden><div class="panel"><h2>Dados numéricos</h2><label for="x">Variável X</label><textarea id="x" placeholder="1; 2; 3; 4; 5"></textarea><label for="y">Variável Y (opcional)</label><textarea id="y" placeholder="3; 5; 7; 9; 11"></textarea><label><input id="comma" type="checkbox"> Vírgula decimal (separe valores com ; ou linhas)</label><div class="row"><button id="example">Exemplo</button><button class="accent" id="compute">Calcular</button></div><label for="percent">Percentil personalizado (0 a 100)</label><input id="percent" type="number" value="95" min="0" max="100"><label for="csvtext">CSV (cole texto com cabeçalho opcional)</label><textarea id="csvtext" placeholder="receita;despesa&#10;10;5&#10;20;8"></textarea><div class="row"><select id="separator" aria-label="Separador CSV"><option value=";">Separador ;</option><option value=",">Separador ,</option><option value="&#9;">Tabulação</option></select><button id="readcsv">Ler colunas</button></div><label><input type="checkbox" id="header" checked> Primeira linha é cabeçalho</label><div class="row"><select id="colx" aria-label="Coluna X"></select><select id="coly" aria-label="Coluna Y"></select><button id="usecsv">Importar</button></div></div><div class="status" id="statmsg"></div><div class="panel"><h2>Resultados</h2><table><thead><tr><th>Indicador</th><th>X / modelo</th><th>Y</th></tr></thead><tbody id="results"></tbody></table><div class="row"><button id="export">Copiar CSV</button><button id="clearData">Limpar dados</button></div></div></section>
 <section id="plots" hidden><div class="panel"><h2>Visualização</h2><select id="kind"><option>Histograma</option><option>Boxplot</option><option>Dispersão X/Y</option><option>Função matemática</option></select><label for="bins">Classes (histograma)</label><input id="bins" type="number" min="1" max="100" value="10"><label for="fn">f(x) — radianos</label><input id="fn" value="x^2"><div class="row"><div><label for="xmin">X mínimo</label><input id="xmin" value="-10"></div><div><label for="xmax">X máximo</label><input id="xmax" value="10"></div></div><button class="accent" id="draw" style="width:100%">Gerar gráfico</button></div><div class="status" id="plotmsg">Histograma e boxplot usam X; dispersão usa X e Y.</div><canvas id="chart" aria-label="Gráfico científico"></canvas></section>
 <section id="fin" hidden><div class="panel">
@@ -26,7 +82,7 @@
 <button class="accent" id="finGo">Calcular</button>
 <button id="finCopy">Copiar CSV</button>
 <button id="finDownload">Baixar CSV</button>
-<p role="status" id="finMsg"></p>
+<details id="compareBox" hidden><summary>Price × SAC e evolução</summary><div id="compare"></div></details><p role="status" id="finMsg"></p>
 <div style="overflow:auto;max-height:55vh"><table id="finResults"></table></div>
 </div></section></main><script>
 "use strict";
@@ -36,7 +92,7 @@ function evaluate(source,deg=true,ans=0,x){
  let tokens=[],pos=0;
  while(pos<s.length){let m=/^\s*(?:(\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|([A-Za-z_][A-Za-z_0-9]*)|([+\-*/^()%]))/.exec(s.slice(pos));if(!m)throw Error("Expressão inválida.");tokens.push(m[0].trim());pos+=m[0].length}
  let i=0,depth=0;const peek=()=>tokens[i],take=()=>tokens[i++],check=v=>{if(!Number.isFinite(v))throw Error("Resultado fora do domínio.");return v};
- const angle=v=>deg?v*Math.PI/180:v, outAngle=v=>deg?v*180/Math.PI:v;
+ const angle=v=>deg==="grad"?v*Math.PI/200:deg?v*Math.PI/180:v, outAngle=v=>deg==="grad"?v*200/Math.PI:deg?v*180/Math.PI:v;
  const funcs={sin:v=>Math.sin(angle(v)),cos:v=>Math.cos(angle(v)),tan:v=>{if(Math.abs(Math.cos(angle(v)))<1e-14)throw Error("Tangente indefinida.");return Math.tan(angle(v))},asin:v=>outAngle(Math.asin(v)),acos:v=>outAngle(Math.acos(v)),atan:v=>outAngle(Math.atan(v)),sqrt:Math.sqrt,log:Math.log10,ln:Math.log,exp:Math.exp,abs:Math.abs,inv:v=>1/v,fact:v=>{if(!Number.isInteger(v)||v<0||v>170)throw Error("Fatorial: inteiro de 0 a 170.");let a=1;for(let n=2;n<=v;n++)a*=n;return a}};
  function atom(){if(++depth>40)throw Error("Expressão complexa.");let t=take(),v;if(t==="("){v=sum();if(take()!==")")throw Error("Feche o parêntese.");}else if(t&&/^(?:\d|\.)/.test(t)){v=Number(t)}else if(t==="pi")v=Math.PI;else if(t==="e")v=Math.E;else if(t==="Ans"||t==="ans")v=ans;else if(t==="x"&&x!==undefined)v=x;else if(Object.hasOwn(funcs,t)){if(take()!=="(")throw Error("Abra o parêntese.");v=funcs[t](sum());if(take()!==")")throw Error("Feche o parêntese.");}else throw Error("Expressão inválida.");while(peek()==="%"){take();v/=100}depth--;return check(v)}
  function power(){let v=atom();if(peek()==="^"){take();v=Math.pow(v,unary())}return check(v)}
@@ -104,12 +160,84 @@ function finance(m, amount, percent, term, deposit="0"){
   const end=m===2?round(a*(d+r*n),d):r?round(a*G*r+b*(G-D)*d,D*r):invested;
   return [["Capital aplicado",cash(invested)],["Juros",cash(end-invested)],["Valor futuro",cash(end)]];
 }
-if(typeof module!=="undefined")module.exports={finance,evaluate,values,percentile,describe,model,csvRows};
+const UNITS = {"Comprimento": {"m": 1, "km": 1000, "cm": 0.01, "mm": 0.001, "mi": 1609.344, "ft": 0.3048, "in": 0.0254}, "Massa": {"kg": 1, "g": 0.001, "mg": 1e-06, "t": 1000, "lb": 0.45359237, "oz": 0.028349523125}, "Temperatura": {"°C": 1, "°F": 1, "K": 1}, "Volume": {"L": 1, "mL": 0.001, "m³": 1000, "gal (EUA)": 3.785411784}, "Área": {"m²": 1, "km²": 1000000.0, "ha": 10000.0, "cm²": 0.0001, "acre": 4046.8564224}, "Velocidade": {"km/h": 1, "m/s": 3.6, "mph": 1.609344, "nó": 1.852}, "Tempo": {"s": 1, "min": 60, "h": 3600, "dia": 86400, "semana": 604800}, "Energia": {"J": 1, "kJ": 1000, "kWh": 3600000, "kcal": 4184}, "Potência": {"W": 1, "kW": 1000, "MW": 1000000.0, "cv": 735.49875}, "Pressão": {"Pa": 1, "kPa": 1000, "bar": 100000.0, "atm": 101325, "psi": 6894.757293}, "Dados": {"B": 1, "bit": 0.125, "kB": 1000, "MB": 1000000.0, "GB": 1000000000.0, "KiB": 1024, "MiB": 1048576, "GiB": 1073741824}, "Ângulo": {"°": 1, "rad": 57.29577951308232, "grad": 0.9}, "Combustível": {"km/L": 1, "L/100 km": 1, "mpg (EUA)": 0.42514370743}};
+function unitValue(group,a,b,v){
+  const factors=UNITS[group];
+  if(group==="Temperatura"){
+    let c=a==="K"?v-273.15:a==="°F"?(v-32)*5/9:v;
+    if(c< -273.150000001) throw Error("Temperatura abaixo do zero absoluto.");
+    return b==="K"?c+273.15:b==="°F"?c*1.8+32:c;
+  }
+  if(group==="Combustível"){
+    if(v<=0)throw Error("Informe um valor positivo.");
+    let km=a==="L/100 km"?100/v:v*factors[a];
+    return b==="L/100 km"?100/km:km/factors[b];
+  }
+  return v*factors[a]/factors[b];
+}
+function num(s){
+  if(!/^[+-]?(?:\d+[.,]?\d*|[.,]\d+)(?:e[+-]?\d+)?$/i.test(s.trim()))throw Error("Revise os valores.");
+  const v=Number(s.replace(",","."));
+  if(!Number.isFinite(v))throw Error("Fora do intervalo numérico.");
+  return v;
+}
+function nice(v){
+  if(!Number.isFinite(v))throw Error("Resultado indefinido.");
+  return fmt(v).replace(".",",");
+}
+function solveTool(k,raw){
+  if(k===2){
+    const day=s=>{
+      const t=new Date(s+"T00:00:00Z");
+      if(!Number.isFinite(t.getTime())||t.toISOString().slice(0,10)!==s)throw Error("Use uma data válida no formato AAAA-MM-DD.");
+      return t.getTime();
+    };
+    const t=day(raw[0]);
+    if(raw[1])return (day(raw[1])-t)/86400000+" dias";
+    if(!Number.isInteger(num(raw[2])))throw Error("Informe dias inteiros.");
+    return new Date(t+num(raw[2])*86400000).toISOString().slice(0,10);
+  }
+  if(k===4){
+    let v=num(raw[0]);
+    for(let pair of raw[1].split(";")){
+      let p=pair.trim().split(/\s+/).map(num);
+      if(p.length!==2||!p[0])throw Error("Verifique cada par de valores.");
+      v*=p[1]/p[0];
+    }
+    return nice(v);
+  }
+  if(k===6){
+    function matrix(s){
+      let r=s.split(";").map(row=>row.trim().split(/\s+/).map(num));
+      if(r.length>10||r[0].length>10||r.some(row=>row.length!==r[0].length))throw Error("Verifique as dimensões. Máximo 10 × 10.");
+      return r;
+    }
+    const A=matrix(raw[0]),B=matrix(raw[2]),op=raw[1];
+    if(op==="*"&&A[0].length===B.length)
+      return A.map(r=>B[0].map((_,j)=>nice(r.reduce((s,v,i)=>s+v*B[i][j],0))).join("   ")).join("\n");
+    if(["+","-"].includes(op)&&A.length===B.length&&A[0].length===B[0].length)
+      return A.map((r,i)=>r.map((v,j)=>nice(v+(op==="+"?1:-1)*B[i][j])).join("   ")).join("\n");
+    throw Error("Operador ou dimensões incompatíveis.");
+  }
+  let [a,b,c]=raw.map(num);
+  if(k===1){if(b<=0)throw Error("Cotação inválida.");return nice(a*b)}
+  if(k===3)return "Parcela: "+nice(a*b/100)+"\nCom aumento: "+nice(a*(1+b/100))+"\nCom desconto: "+nice(a*(1-b/100));
+  if(k===5){
+    if(!a)return b?"x = "+nice(-c/b):c?"Sem solução":"Infinitas soluções";
+    let d=b*b-4*a*c;
+    if(d<0)return "Sem raízes reais";
+    let q=-.5*(b+(b<0?-1:1)*Math.sqrt(d));
+    return q?"x₁ = "+nice(q/a)+"    x₂ = "+nice(c/q):"x = 0";
+  }
+  if(![a,b,c].every(Number.isSafeInteger)||a>b||c<1||c>100)throw Error("Revise os limites e a quantidade (1 a 100).");
+  return Array.from({length:c},()=>Math.floor(Math.random()*(b-a+1))+a).join("  ");
+}
+if(typeof module!=="undefined")module.exports={unitValue,solveTool,finance,evaluate,values,percentile,describe,model,csvRows};
 if(typeof document!=="undefined"){
 const $=id=>document.getElementById(id),q=s=>document.querySelectorAll(s);let deg=true,mem=0,ans=0,done=false,history=[],resultRows=[],csvState=null,chartState=null;
-function message(id,t){$(id).textContent=t}function showResult(){try{let original=$("expr").value,v=evaluate(original.replaceAll(",","."),deg,ans);ans=v;let f=fmt(v);$("answer").textContent=f;$("expr").value=f;done=true;history.unshift([original,f]);history=history.slice(0,50);renderHist();message("msg","Resultado calculado")}catch(e){message("msg",e.message);$("answer").textContent="Erro";done=false}}
+function message(id,t){$(id).textContent=t}function showResult(){try{let original=$("expr").value,v=evaluate(original.replaceAll(",","."),deg,ans);ans=v;let f=fmt(v);$("answer").textContent=displayValue(v);$("expr").value=f;done=true;history.unshift([original,f]);history=history.slice(0,50);renderHist();message("msg","Resultado calculado")}catch(e){message("msg",e.message);$("answer").textContent="Erro";done=false}}
 function renderHist(){$("hist").replaceChildren();history.forEach(([e,r])=>{let b=document.createElement("button");b.textContent=e+" = "+r;b.onclick=()=>{$("expr").value=e;done=false};$("hist").append(b)})}
-function key(k){let e=$("expr");if(k==="="){showResult();return}if(k==="DEG"){deg=!deg;message("modeLabel",deg?"DEG · graus":"RAD · radianos");return}if(k==="AC"){e.value="";$("answer").textContent="0";done=false;message("msg","Pronto");return}if(k==="DEL"){e.value=e.value.slice(0,-1);done=false;return}if(k==="MC"){mem=0;message("msg","Memória limpa");return}if(k==="M+"||k==="M−"){try{mem+=(k==="M+"?1:-1)*evaluate(e.value.replaceAll(",","."),deg,ans);message("msg","Memória: "+fmt(mem))}catch(err){message("msg",err.message)}return}if(k==="±"){e.value="-("+e.value+")";done=false;return}if(done && (k==="x²" || k==="xʸ")){
+function key(k){let e=$("expr");if(k==="="){showResult();return}if(k==="DEG"){deg=deg===true?false:deg===false?"grad":true;$("angle").value=angleName();message("modeLabel",angleName());try{const p=JSON.parse(localStorage.getItem("um.pref")||"{}");p.angle=angleName();localStorage.setItem("um.pref",JSON.stringify(p))}catch{};return}if(k==="AC"){e.value="";$("answer").textContent="0";done=false;message("msg","Pronto");return}if(k==="DEL"){e.value=e.value.slice(0,-1);done=false;return}if(k==="MC"){mem=0;message("msg","Memória limpa");return}if(k==="M+"||k==="M−"){try{mem+=(k==="M+"?1:-1)*evaluate(e.value.replaceAll(",","."),deg,ans);message("msg","Memória: "+fmt(mem))}catch(err){message("msg",err.message)}return}if(k==="±"){e.value="-("+e.value+")";done=false;return}if(done && (k==="x²" || k==="xʸ")){
   e.value="("+fmt(ans)+")"+(k==="x²"?"^2":"^");
   done=false;
   return;
@@ -134,22 +262,23 @@ function renderKeys() {
     const b = document.createElement("button");
     b.className = "key" + (/^\d+$/.test(k) || k==="." ? " num" :
       k==="AC" ? " danger" : k==="=" ? " accent" : "");
-    b.textContent = k==="DEG" && !deg ? "RAD" : k;
+    b.textContent = k==="DEG"?angleName():k;
     b.onclick = () => {
       key(k);
-      if (k==="DEG") b.textContent = deg ? "DEG" : "RAD";
+      if (k==="DEG") b.textContent = angleName();
     };
     if (!standard && k==="=") b.style.gridColumn = "span 3";
     grid.append(b);
   }
 }
-$("keypadMode").onchange = renderKeys;
+$("keypadMode").onchange = switchPage;
 renderKeys();
 $("expr").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();showResult()}});$("expr").addEventListener("input",()=>done=false);$("theme").onclick=()=>document.body.classList.toggle("light");$("clearHist").onclick=()=>{history=[];renderHist()};
 async function copy(t,id){try{if(window.UrbanMindNative){window.UrbanMindNative.copy(t);message(id,"Copiado.");return}await navigator.clipboard.writeText(t);message(id,"Copiado.")}catch{let a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();let ok=document.execCommand("copy");a.remove();message(id,ok?"Copiado.":"Selecione e copie manualmente.")}}
 const finFields=["finAmount","finRate","finMonths","finDeposit"];
 let finCSV="";
 function clearFinance(){
+  $("compareBox").hidden=true;
   $("finResults").replaceChildren();
   $("finMsg").textContent="";
   finCSV="";
@@ -174,6 +303,7 @@ function runFinance(){
       if(row.length===2)tr.firstChild.colSpan=4;
       $("finResults").append(tr);
     }
+    if(m<2 && document.createElementNS){comparison(m,rows);$("compareBox").hidden=false}
     $("finCopy").disabled=$("finDownload").disabled=false;
   }catch(e){message("finMsg",e.message)}
 }
@@ -201,7 +331,6 @@ $("finDownload").onclick=()=>{
 $("finMode").value="0";
 clearFinance();
 $("copy").onclick=()=>copy($("answer").textContent,"msg");
-q("[data-tab]").forEach(b=>b.onclick=()=>{q("[data-tab]").forEach(a=>{a.setAttribute("aria-selected",a===b);$(a.dataset.tab).hidden=a!==b});if(b.dataset.tab==="plots"&&chartState)drawChart(chartState)});
 function inputData(){let comma=$("comma").checked;return [values($("x").value,comma),$("y").value.trim()?values($("y").value,comma):[]]}
 function compute(){try{let [x,y]=inputData(),p=Number($("percent").value),a=describe(x,p),b=y.length?describe(y,p):{};resultRows=Object.entries(a).map(([k,v])=>[k,fmt(v),k in b?fmt(b[k]):""]);let note="";if(y.length){if(y.length===x.length&&x.length>=2)resultRows.push(...Object.entries(model(x,y)).map(([k,v])=>[k,fmt(v),""]));else note=" · Pares incompatíveis."}$("results").replaceChildren();resultRows.forEach(row=>{let tr=document.createElement("tr");row.forEach(v=>{let td=document.createElement("td");td.textContent=v;tr.append(td)});$("results").append(tr)});message("statmsg","X="+x.length+"; Y="+y.length+note)}catch(e){message("statmsg",e.message)}}
 $("compute").onclick=compute;$("example").onclick=()=>{$("comma").checked=false;$("x").value="1; 2; 3; 4; 5";$("y").value="3; 5; 7; 9; 11";compute()};$("clearData").onclick=()=>{$("x").value=$("y").value=$("csvtext").value="";$("results").replaceChildren();resultRows=[];csvState=null;message("statmsg","Dados limpos.")};
@@ -211,5 +340,171 @@ $("export").onclick=()=>{if(!resultRows.length){message("statmsg","Calcule prime
 function drawChart(data){let cv=$("chart"),W=cv.clientWidth,H=cv.clientHeight,dpr=devicePixelRatio||1;if(W<50)return;cv.width=W*dpr;cv.height=H*dpr;let c=cv.getContext("2d");c.scale(dpr,dpr);let l=53,r=W-14,t=25,b=H-40,fg=getComputedStyle(document.body).getPropertyValue("--fg"),grid=getComputedStyle(document.body).getPropertyValue("--border"),green="#35a990";let bounds=(a,z)=>a===z?[a-Math.max(1,Math.abs(a)*.05),z+Math.max(1,Math.abs(a)*.05)]:[a,z];let [xl,xh]=bounds(data.xmin,data.xmax),[yl,yh]=bounds(data.ymin,data.ymax);let sx=x=>l+(x-xl)/(xh-xl)*(r-l),sy=y=>b-(y-yl)/(yh-yl)*(b-t);function line(x,y,X,Y,color=grid){c.strokeStyle=color;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()}c.font="10px system-ui";c.fillStyle=fg;for(let i=0;i<=4;i++){let x=l+(r-l)*i/4,y=b-(b-t)*i/4;line(x,t,x,b);c.textAlign="center";c.fillText(fmt(xl+(xh-xl)*i/4).slice(0,9),x,b+15);if(data.type!=="box"){line(l,y,r,y);c.textAlign="right";c.fillText(fmt(yl+(yh-yl)*i/4).slice(0,9),l-4,y+3)}}line(l,b,r,b,fg);line(l,t,l,b,fg);c.fillStyle=green;if(data.type==="hist"){let step=(xh-xl)/data.counts.length;data.counts.forEach((n,i)=>c.fillRect(sx(xl+i*step)+1,sy(n),Math.max(1,(r-l)/data.counts.length-2),b-sy(n)))}else if(data.type==="box"){let [lo,q1,m,q3,hi,out]=data.box,y=(t+b)/2;line(sx(lo),y,sx(hi),y,fg);line(sx(lo),y-14,sx(lo),y+14,fg);line(sx(hi),y-14,sx(hi),y+14,fg);c.fillRect(sx(q1),y-25,Math.max(1,sx(q3)-sx(q1)),50);line(sx(m),y-25,sx(m),y+25,fg);out.forEach(v=>{c.beginPath();c.arc(sx(v),y,3,0,Math.PI*2);c.strokeStyle=fg;c.stroke()})}else if(data.type==="scatter"){if(data.reg&&data.reg.b!==null)line(sx(xl),sy(data.reg.a+data.reg.b*xl),sx(xh),sy(data.reg.a+data.reg.b*xh),"#d7a853");data.points.forEach(([x,y])=>{c.beginPath();c.arc(sx(x),sy(y),3,0,Math.PI*2);c.fill()})}else{let prev=null;for(let [x,y] of data.points){if(y===null){prev=null;continue}let pt=[sx(x),sy(y)];if(prev&&Math.abs(pt[1]-prev[1])<(b-t)*.65)line(...prev,...pt,green);prev=pt}}}
 $("draw").onclick=()=>{try{let kind=$("kind").value,data;if(kind==="Função matemática"){let lo=Number($("xmin").value),hi=Number($("xmax").value);if(!Number.isFinite(lo)||!Number.isFinite(hi)||lo>=hi||Math.abs(lo)>1e100||Math.abs(hi)>1e100)throw Error("Intervalo inválido.");let points=Array.from({length:501},(_,i)=>{let x=lo+(hi-lo)*i/500;try{let y=evaluate($("fn").value,false,0,x);return [x,Math.abs(y)<=1e100?y:null]}catch{return [x,null]}}),ys=points.filter(p=>p[1]!==null).map(p=>p[1]);if(!ys.length)throw Error("Nenhum valor real.");data={type:"fn",points,xmin:lo,xmax:hi,ymin:Math.min(...ys),ymax:Math.max(...ys)}}else{let [x,y]=inputData(),lo=Math.min(...x),hi=Math.max(...x);if(kind==="Histograma"){let n=Number($("bins").value);if(!Number.isInteger(n)||n<1||n>100)throw Error("Classes de 1 a 100.");let counts=Array(lo===hi?1:n).fill(0);x.forEach(v=>counts[lo===hi?0:Math.min(n-1,Math.floor((v-lo)/(hi-lo)*n))]++);data={type:"hist",counts,xmin:lo,xmax:hi,ymin:0,ymax:Math.max(...counts)}}else if(kind==="Boxplot"){let q1=percentile(x,25),m=percentile(x,50),q3=percentile(x,75),iqr=q3-q1,inside=x.filter(v=>v>=q1-1.5*iqr&&v<=q3+1.5*iqr),out=x.filter(v=>!inside.includes(v));data={type:"box",box:[Math.min(...inside),q1,m,q3,Math.max(...inside),out],xmin:lo,xmax:hi,ymin:0,ymax:1}}else{let reg=model(x,y),s=reg["Inclinação (b)"],a=reg["Intercepto (a)"],ys=s===null?y:[...y,a+s*lo,a+s*hi];data={type:"scatter",points:x.map((v,i)=>[v,y[i]]),reg:{b:s,a},xmin:lo,xmax:hi,ymin:Math.min(...ys),ymax:Math.max(...ys)}}}chartState=data;drawChart(data);message("plotmsg",kind+" · gráfico gerado.")}catch(e){message("plotmsg",e.message)}};
 window.addEventListener("resize",()=>{if(chartState&&!$("plots").hidden)drawChart(chartState)});
+function angleName(){return deg==="grad"?"GRAD":deg?"DEG":"RAD"}
+function switchPage(){
+  const mode=$("keypadMode").value, page=["standard","scientific"].includes(mode)?"calc":mode;
+  for(const id of ["calc","stats","plots","fin"])$(id).hidden=page!==id;
+  for(const id of ["undo","redo","clearCalc","clearMem"])$(id).disabled=page!=="calc";
+  $("keys").className=mode==="standard"?"keys simple":"keys";
+  renderKeys();
+  if(page==="plots"&&chartState)drawChart(chartState);
+  if(page==="fin"&&!finCSV)setupFinance();
+  if(typeof document.querySelector==="function")closeDrawer();
+}
+function displayValue(v){
+  let p=$("precision").value;
+  let s=p==="exp"?v.toExponential(8):["2","4","8"].includes(p)?v.toFixed(+p):fmt(v);
+  return $("decimal").checked?s.replace(".",","):s;
+}
+function closeDrawer(){
+  $("drawer").hidden=true;
+  $("openMenu").setAttribute("aria-expanded","false");
+  message("feedback","");
+}
+function comparison(mode,rows){
+  const holder=$("compare");
+  holder.replaceChildren();
+  if(mode>1)return;
+  const other=finance(1-mode,...finFields.map(id=>$(id).value));
+  const [price,sac]=mode===0?[rows,other]:[other,rows];
+  const t=document.createElement("table");
+  for(const r of [["Indicador","Price","SAC"],...price.slice(0,4).map(([title,v],i)=>[title,v,sac[i][1]])]){
+    let tr=t.insertRow();
+    r.forEach(v=>tr.insertCell().textContent=v);
+  }
+  holder.append(t);
+  for(const [col,name] of [[4,"Saldo"],[2,"Juros"],[3,"Amortização"]]){
+    const series=rows.slice(5).map(r=>num(r[col])),lo=Math.min(...series),hi=Math.max(...series);
+    const label=document.createElement("p");
+    label.textContent=name+" · R$ "+rows[5][col]+" → R$ "+rows[rows.length-1][col];
+    holder.append(label);
+    const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),line=document.createElementNS(ns,"polyline");
+    svg.setAttribute("viewBox","0 0 400 80");svg.setAttribute("preserveAspectRatio","none");
+    line.setAttribute("points",series.map((v,i)=>(i*400/Math.max(series.length-1,1))+","+(hi===lo?40:76-(v-lo)*72/(hi-lo))).join(" ")+(series.length===1?" 400,40":""));
+    line.setAttribute("fill","none");line.setAttribute("stroke","#26a68b");line.setAttribute("stroke-width","2");
+    svg.append(line);holder.append(svg);
+  }
+}
+function boot(){
+  const fieldNames=["expr","x","y","percent","kind","bins","fn","xmin","xmax","finMode",...finFields,"keypadMode"];
+  const prefs=["language","precision","angle","decimal","historyOn","contrast"];
+  const read=id=>$(id).type==="checkbox"?$(id).checked:$(id).value;
+  const state=ids=>Object.fromEntries(ids.map(id=>[id,read(id)]));
+  function load(ids,data){
+    for(const id of ids){
+      if(typeof data[id]==="boolean")$(id).checked=data[id];
+      if(typeof data[id]==="string")$(id).value=data[id];
+    }
+  }
+  function savePrefs(){
+    try{localStorage.setItem("um.pref",JSON.stringify({...state(prefs),light:document.body.classList.contains("light")}))}catch{}
+  }
+  function updatePrefs(){
+    document.body.classList.toggle("contrast",$("contrast").checked);
+    $("historyPanel").hidden=!$("historyOn").checked;
+    deg=$("angle").value==="GRAD"?"grad":$("angle").value!=="RAD";
+    message("modeLabel",angleName());
+    if(done)message("answer",displayValue(ans));
+    const lang=$("language").selectedIndex;
+    const words=[
+      ["Arquivo","Editar","Exibir","Ferramentas","Configurações","Ajuda e sobre"],
+      ["File","Edit","View","Tools","Settings","Help & About"],
+      ["Archivo","Editar","Ver","Herramientas","Configuración","Ayuda y acerca de"]];
+    q("#drawer > details > summary").forEach((s,i)=>s.textContent=words[lang][i]);
+    renderKeys();savePrefs();
+  }
+  try{
+    const saved=JSON.parse(localStorage.getItem("um.pref")||"{}");
+    load(prefs,saved);document.body.classList.toggle("light",!!saved.light);
+  }catch{}
+  prefs.forEach(id=>$(id).onchange=updatePrefs);
+  $("theme").onclick=()=>{document.body.classList.toggle("light");savePrefs();if(chartState)drawChart(chartState)};
+  $("openMenu").onclick=()=>{
+    if(!$("drawer").hidden)return closeDrawer();
+    $("drawer").hidden=false;
+    $("openMenu").setAttribute("aria-expanded","true");
+    window.scrollTo(0,0);
+  };
+  $("printPage").hidden=!!window.UrbanMindNative;
+  $("printPage").onclick=()=>{closeDrawer();window.print()};
+  $("expand").hidden=!document.fullscreenEnabled;
+  $("expand").onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{message("feedback","Tela cheia indisponível.")}};
+  $("csvAll").onclick=()=>{
+    const page=$("keypadMode").value;
+    if(page==="fin")return finCSV?copy(finCSV,"feedback"):message("feedback","Calcule primeiro.");
+    if(page==="plots")return message("feedback","Exporte os dados pela área Estatística.");
+    const data=page==="stats"?resultRows:history;
+    if(!data.length)return message("feedback","Calcule primeiro.");
+    const esc=x=>{let s=String(x);if(/^[\s]*[=+@-]/.test(s)&&!Number.isFinite(Number(s)))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
+    copy(data.map(r=>r.map(esc).join(";")).join("\n"),"feedback");
+  };
+  let undo=[],redo=[],prior=$("expr").value;
+  function changed(){
+    const v=$("expr").value;
+    if(v!==prior){undo.push(prior);undo=undo.slice(-100);prior=v;redo=[]}
+  }
+  $("expr").addEventListener("input",changed);
+  $("calc").addEventListener("click",changed);
+  function step(a,b){
+    if(a.length){b.push($("expr").value);prior=$("expr").value=a.pop();done=false;closeDrawer()}
+  }
+  $("undo").onclick=()=>step(undo,redo);
+  $("redo").onclick=()=>step(redo,undo);
+  $("clearCalc").onclick=()=>{key("AC");changed();closeDrawer()};
+  $("clearMem").onclick=()=>{key("MC");closeDrawer()};
+  function storage(action){
+    try{
+      if(action==="save"){
+        localStorage.setItem("um.session",JSON.stringify({...state(fieldNames),comma:$("comma").checked,ans,mem,done}));
+        message("feedback","Sessão salva neste dispositivo.");
+      }else if(action==="forget"){
+        localStorage.removeItem("um.session");message("feedback","Sessão salva apagada.");
+      }else{
+        let s=JSON.parse(localStorage.getItem("um.session")||"null");
+        if(!s)return message("feedback","Nenhuma sessão salva.");
+        load(fieldNames,s);$("comma").checked=!!s.comma;
+        ans=s.ans;mem=s.mem;done=s.done;undo=[];redo=[];prior=$("expr").value;
+        message("answer",displayValue(ans));chartState=null;resultRows=[];csvState=null;
+        $("csvtext").value="";$("chart").width=$("chart").width;$("results").replaceChildren();
+        setupFinance();switchPage();message("msg","Sessão restaurada.");
+      }
+    }catch{message("feedback","Armazenamento local indisponível.")}
+  }
+  $("saveLocal").onclick=()=>storage("save");
+  $("loadLocal").onclick=()=>storage("load");
+  $("forget").onclick=()=>storage("forget");
+  const fields=[[["Valor", "1"]], [["Valor na origem", "100"], ["Unidades de destino por unidade de origem", "5,00"]], [["Início (AAAA-MM-DD)", "2026-12-29"], ["Fim para intervalo (deixe vazio para somar dias)", ""], ["Dias a somar ou subtrair", "30"]], [["Valor", "1000"], ["Percentual", "10"]], [["Resultado inicial", "100"], ["Pares inicial e final. Inverta os indiretos. Separe pares por ponto e vírgula.", "2 4; 3 6"]], [["a (zero para primeiro grau)", "1"], ["b", "-5"], ["c", "6"]], [["A • espaços entre números e ponto e vírgula entre linhas", "1 2; 3 4"], ["Operação (+, - ou *)", "*"], ["B", "1 0; 0 1"]], [["Mínimo", "1"], ["Máximo", "100"], ["Quantidade", "5"]]];
+  fields[2][0][1]=new Date().toLocaleDateString("sv-SE");
+  const options=(id,list)=>$(id).replaceChildren(...list.map(s=>new Option(s,s)));
+  options("quantity",Object.keys(UNITS));
+  function units(){
+    const list=Object.keys(UNITS[$("quantity").value]);
+    options("src",list);options("dst",list);$("dst").selectedIndex=1;
+  }
+  $("quantity").onchange=units;units();
+  $("tools").onchange=()=>{
+    let k=+$("tools").value;
+    $("units").hidden=k!==0;
+    $("fields").replaceChildren();message("solved","");
+    for(const [label,val] of fields[k]){
+      const l=document.createElement("label"),input=document.createElement("input");
+      l.textContent=label;input.value=val;l.append(input);$("fields").append(l);
+    }
+  };
+  $("tools").onchange();
+  $("solve").onclick=()=>{
+    try{
+      let k=+$("tools").value,raw=Array.from(q("#fields input"),el=>el.value.trim());
+      message("solved",k?solveTool(k,raw):nice(unitValue($("quantity").value,$("src").value,$("dst").value,num(raw[0])))+" "+$("dst").value);
+    }catch(e){message("solved",e.message)}
+  };
+  document.addEventListener("keydown",e=>{
+    if(e.ctrlKey&&/^[1-5]$/.test(e.key)){e.preventDefault();$("keypadMode").selectedIndex=Number(e.key)-1;switchPage()}
+    if(e.key==="Escape"){if(!$("drawer").hidden)closeDrawer();else if(!$("calc").hidden)key("AC")}
+  });
+  updatePrefs();switchPage();
+}
+
+if(typeof document.querySelector==="function")boot();
 }
 </script></body></html>

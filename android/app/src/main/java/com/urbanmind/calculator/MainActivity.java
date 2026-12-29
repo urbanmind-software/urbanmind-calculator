@@ -23,7 +23,7 @@ public class MainActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
-        settings.setDomStorageEnabled(false);
+        settings.setDomStorageEnabled(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         web.addJavascriptInterface(new ClipboardBridge(), "UrbanMindNative");
         web.setWebViewClient(new WebViewClient() {

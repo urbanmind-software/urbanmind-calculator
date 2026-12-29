@@ -41,18 +41,22 @@ def evaluate(expression, degrees=True, ans=0.0, x=None):
         if x < 0 or x > 170 or int(x) != x:
             raise CalcError("Fatorial: inteiro de 0 a 170.")
         return math.factorial(int(x))
+    def radians(x):
+        return x*math.pi/200 if degrees=="grad" else math.radians(x) if degrees else x
+    def outward(x):
+        return x*200/math.pi if degrees=="grad" else math.degrees(x) if degrees else x
     def tan(x):
-        angle = math.radians(x) if degrees else x
+        angle = radians(x)
         if abs(math.cos(angle)) < 1e-14:
             raise CalcError("Tangente indefinida.")
         return math.tan(angle)
     fns = {
-        "sin": lambda x: math.sin(math.radians(x) if degrees else x),
-        "cos": lambda x: math.cos(math.radians(x) if degrees else x),
+        "sin": lambda x: math.sin(radians(x)),
+        "cos": lambda x: math.cos(radians(x)),
         "tan": tan,
-        "asin": lambda x: math.degrees(math.asin(x)) if degrees else math.asin(x),
-        "acos": lambda x: math.degrees(math.acos(x)) if degrees else math.acos(x),
-        "atan": lambda x: math.degrees(math.atan(x)) if degrees else math.atan(x),
+        "asin": lambda x: outward(math.asin(x)),
+        "acos": lambda x: outward(math.acos(x)),
+        "atan": lambda x: outward(math.atan(x)),
         "sqrt": math.sqrt, "log": math.log10, "ln": math.log, "exp": math.exp,
         "abs": abs, "fact": fact, "inv": lambda x: 1/x
     }

@@ -2,17 +2,22 @@ name: Build desktop packages
 on:
   workflow_dispatch:
   push:
+    branches: [development/v0.3.0]
     tags: ["v*"]
+permissions:
+  contents: read
 jobs:
   linux:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 -m unittest discover -s tests -v
+      - run: sudo apt-get update && sudo apt-get install -y python3-tk xvfb xauth
+      - run: xvfb-run -a /usr/bin/python3 -m unittest discover -s tests -v
       - run: bash packaging/build-deb.sh
       - uses: actions/upload-artifact@v4
         with:
           name: linux-deb
+          if-no-files-found: error
           path: dist/*.deb
   windows:
     runs-on: windows-latest
@@ -26,4 +31,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: windows-installer
+          if-no-files-found: error
           path: dist/*Setup.exe

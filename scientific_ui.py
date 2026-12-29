@@ -9,19 +9,54 @@ from engine import evaluate,CalcError
 class Workbench:
     def __init__(self,parent,palette):
         self.c=palette
-        self.win=tk.Toplevel(parent)
-        self.win.title("UrbanMind • Estação estatística")
-        self.win.geometry("1040x700")
-        self.win.minsize(760,560)
-        self.win.configure(bg=palette["bg"])
+        self.win=tk.Frame(parent, bg=palette["bg"])
         self.x=[];self.y=[];self.results=[];self.graph=None
         self.comma=tk.BooleanVar(value=False)
         self.status=tk.StringVar(value="Insira dados ou abra um CSV.")
-        self.tabs=ttk.Notebook(self.win);self.tabs.pack(fill="both",expand=True,padx=12,pady=12)
-        self.data=tk.Frame(self.tabs,bg=self.c["bg"]);self.tabs.add(self.data,text="Dados e estatística")
-        self.plots=tk.Frame(self.tabs,bg=self.c["bg"]);self.tabs.add(self.plots,text="Gráficos")
-        self.make_data();self.make_plots()
-        self.label(self.win,variable=self.status).pack(fill="x",padx=14,pady=(0,8),anchor="w")
+        self.data=tk.Frame(self.win,bg=self.c["bg"])
+        self.plots=tk.Frame(self.win,bg=self.c["bg"])
+        self.make_data()
+        self.make_plots()
+        self.label(self.win,variable=self.status).pack(side="bottom",fill="x",padx=14,pady=(0,8))
+        self.apply_theme(palette)
+
+    def show(self, plots):
+        chosen, hidden = (self.plots,self.data) if plots else (self.data,self.plots)
+        hidden.pack_forget()
+        chosen.pack(fill="both",expand=True)
+        if plots:
+            self.canvas.after_idle(self.draw)
+
+    def apply_theme(self, palette):
+        self.c = palette
+        def paint(w):
+            if isinstance(w, (tk.Toplevel, ttk.Widget)):
+                return
+            if isinstance(w, (tk.Label, tk.Frame, tk.Checkbutton)):
+                w.configure(bg=palette["bg"])
+                if not isinstance(w,tk.Frame):
+                    w.configure(fg=palette["fg"])
+                if isinstance(w,tk.Checkbutton):
+                    w.configure(selectcolor=palette["entry"],activebackground=palette["bg"],
+                                activeforeground=palette["fg"])
+            elif isinstance(w, tk.Button):
+                accent = w.cget("fg") == "white"
+                w.configure(bg=palette["accent" if accent else "key"],
+                            fg="white" if accent else palette["fg"],
+                            activebackground=palette["active"],activeforeground=palette["fg"])
+            elif isinstance(w, (tk.Entry,tk.Text,tk.Canvas)):
+                w.configure(bg=palette["entry"])
+                if not isinstance(w,tk.Canvas):
+                    w.configure(fg=palette["fg"],insertbackground=palette["fg"])
+            for child in w.winfo_children():
+                paint(child)
+        paint(self.win)
+        style = ttk.Style(self.win)
+        style.configure("Stats.Treeview", background=palette["panel"],fieldbackground=palette["panel"],
+                        foreground=palette["fg"],rowheight=25)
+        self.table.configure(style="Stats.Treeview")
+        self.draw()
+
     def label(self,parent,text=None,variable=None,**kw):
         return tk.Label(parent,text=text,textvariable=variable,bg=self.c["bg"],fg=self.c["fg"],anchor="w",**kw)
     def button(self,parent,text,command,accent=False):
@@ -80,7 +115,7 @@ class Workbench:
             for item in self.table.get_children():self.table.delete(item)
             for row in results:self.table.insert("","end",values=row)
             self.status.set(f"Calculado: X={len(x)}; Y={len(y)}. Quartis por interpolação linear."+note)
-        except (ValueError,ArithmeticError) as e:messagebox.showerror("Dados inválidos",str(e),parent=self.win)
+        except (ValueError,ArithmeticError) as e:messagebox.showerror("Dados inválidos",str(e),parent=self.win.winfo_toplevel())
     def clear(self):
         for t in (self.tx,self.ty):t.delete("1.0","end")
         self.x=[];self.y=[];self.results=[]
@@ -94,9 +129,9 @@ class Workbench:
     def example(self):
         self.set_data([10,12,15,18,20,25,30,32,36,40],[18,21,25,28,34,38,48,49,55,62])
     def import_csv(self):
-        path=filedialog.askopenfilename(parent=self.win,filetypes=[("CSV","*.csv"),("Todos","*")])
+        path=filedialog.askopenfilename(parent=self.win.winfo_toplevel(),filetypes=[("CSV","*.csv"),("Todos","*")])
         if not path:return
-        dlg=tk.Toplevel(self.win);dlg.title("Importar CSV");dlg.transient(self.win);dlg.grab_set()
+        dlg=tk.Toplevel(self.win);dlg.title("Importar CSV");dlg.transient(self.win.winfo_toplevel());dlg.grab_set()
         dlg.configure(bg=self.c["bg"]);dlg.geometry("520x290")
         sep=tk.StringVar(value=";");headers=tk.BooleanVar(value=True);comma=tk.BooleanVar(value=True)
         self.label(dlg,"Separador do CSV").pack(anchor="w",padx=14,pady=(12,4))
@@ -128,20 +163,21 @@ class Workbench:
         self.button(actions,"Importar dados",use,True).pack(side="right")
         load()
     def export_csv(self):
-        if not self.results:messagebox.showinfo("Exportação","Calcule as estatísticas primeiro.",parent=self.win);return
-        path=filedialog.asksaveasfilename(parent=self.win,defaultextension=".csv",filetypes=[("CSV","*.csv")])
+        if not self.results:messagebox.showinfo("Exportação","Calcule as estatísticas primeiro.",parent=self.win.winfo_toplevel());return
+        path=filedialog.asksaveasfilename(parent=self.win.winfo_toplevel(),defaultextension=".csv",filetypes=[("CSV","*.csv")])
         if path:
             try:
                 with open(path,"w",encoding="utf-8-sig",newline="") as f:
                     w=csv.writer(f,delimiter=";");w.writerow(["Indicador","X / modelo","Y"]);w.writerows(self.results)
                 self.status.set("Resultados exportados (último cálculo; separador ;, ponto decimal).")
-            except OSError as e:messagebox.showerror("Exportação",str(e),parent=self.win)
+            except OSError as e:messagebox.showerror("Exportação",str(e),parent=self.win.winfo_toplevel())
     def make_plots(self):
         top=tk.Frame(self.plots,bg=self.c["bg"]);top.pack(fill="x",padx=12,pady=10)
         self.label(top,"Gráficos exploratórios",font=("TkDefaultFont",15,"bold")).pack(anchor="w")
         opts=tk.Frame(self.plots,bg=self.c["bg"]);opts.pack(fill="x",padx=12,pady=4)
         self.kind=tk.StringVar(value="Histograma")
-        ttk.Combobox(opts,textvariable=self.kind,values=["Histograma","Boxplot","Dispersão X/Y","Função matemática"],state="readonly",width=23).pack(side="left")
+        self.plot_selector=ttk.Combobox(opts,textvariable=self.kind,values=["Histograma","Boxplot","Dispersão X/Y","Função matemática"],state="readonly",width=23)
+        self.plot_selector.pack(side="left")
         self.bins=tk.StringVar(value="10")
         self.label(opts,"Classes").pack(side="left",padx=(12,4));self.entry(opts,self.bins,5).pack(side="left",ipady=5)
         self.button(opts,"Gerar gráfico",self.generate,True).pack(side="right")
@@ -150,7 +186,7 @@ class Workbench:
         self.label(fn,"f(x) =").pack(side="left");self.entry(fn,self.function,20).pack(side="left",fill="x",expand=True,ipady=5)
         self.label(fn,"X mín.").pack(side="left",padx=(8,3));self.entry(fn,self.xmin,7).pack(side="left",ipady=5)
         self.label(fn,"X máx.").pack(side="left",padx=(8,3));self.entry(fn,self.xmax,7).pack(side="left",ipady=5)
-        self.label(self.plots,"Funções em radianos. Histograma/boxplot usam X; dispersão usa pares X e Y.").pack(fill="x",padx=12)
+        self.label(self.plots,"Insira X e Y em Estatística. Funções usam radianos.").pack(fill="x",padx=12)
         self.canvas=tk.Canvas(self.plots,bg=self.c["entry"],highlightthickness=0)
         self.canvas.pack(fill="both",expand=True,padx=12,pady=12)
         self.canvas.bind("<Configure>",lambda e:self.draw())
@@ -177,7 +213,7 @@ class Workbench:
                 else:
                     model=bivariate(x,y);self.graph=("scatter",list(zip(x,y)),model)
             self.draw();self.status.set("Gráfico gerado.")
-        except (ValueError,ArithmeticError) as e:messagebox.showerror("Gráfico",str(e),parent=self.win)
+        except (ValueError,ArithmeticError) as e:messagebox.showerror("Gráfico",str(e),parent=self.win.winfo_toplevel())
     def draw(self):
         if self.graph is None:return
         c=self.canvas;c.delete("all")

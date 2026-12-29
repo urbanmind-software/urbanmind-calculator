@@ -1,4 +1,4 @@
-# UrbanMind Scientific Calculator 0.2.0
+# UrbanMind Calculator 0.3.0-rc1
 
 Aplicativo desktop offline em Python e Tkinter, com calculadora científica
 e estação de análise estatística. Não exige bibliotecas Python externas.
@@ -7,7 +7,7 @@ e estação de análise estatística. Não exige bibliotecas Python externas.
 
 Abra o pacote .deb no instalador gráfico ou use na pasta de download:
 ```bash
-sudo apt install ./urbanmind-calculator_0.2.0_all.deb
+sudo apt install ./urbanmind-calculator_0.3.0-rc1_all.deb
 ```
 O nome do pacote é o mesmo da versão 0.1.0, portanto a instalação atualiza a
 versão anterior. Feche a calculadora antes de atualizar. Abra pelo menu de
@@ -20,13 +20,13 @@ Dependências do sistema: python3 e python3-tk.
 Use teclado ou botões. Ponto decimal, Enter para calcular, Esc para limpar.
 Operações: sin(30)+sqrt(144) (DEG), log(1000), ln(e), fact(5), (2+3)^2,
 200*10%. Multiplicação explícita: 2*pi, não 2pi. O operador % converte o
-operando anterior em sua centésima parte. Memória e histórico são da sessão.
+operando anterior em sua centésima parte. Por padrão, o histórico dura uma sessão.
 Use a abertura de função para inserir argumento e fechar parêntese.
 Resultados em ponto flutuante, não precisão arbitrária.
 
 ## Estação de análise estatística
 
-Clique em **Estatística e gráficos**. A janela abre com duas abas.
+Use o seletor superior para alternar entre Estatística e Gráficos. As duas áreas compartilham dados.
 
 - Dados e estatística: digite X e, opcionalmente, Y. Use espaços, linhas,
   ponto-e-vírgula ou vírgulas como separadores de números com ponto decimal.
@@ -50,65 +50,37 @@ Clique em **Estatística e gráficos**. A janela abre com duas abas.
   dispersão X/Y com reta de regressão (se definida), e f(x) em radianos.
   Escolha o tipo e clique em Gerar gráfico. Funções usam 501 amostras,
   domínios inválidos geram lacunas; descontinuidades aproximadas, sem
-  garantia de capturar todas. Gráficos são exibidos na janela, sem exportação
-  de imagens na versão 0.2.
+  garantia de capturar todas. O desktop exporta o gráfico em SVG pelo menu Arquivo.
 
 Limite de 10.000 números por variável e magnitude máxima de 1e100 na análise.
 A versão é um protótipo de cálculo exploratório, não aplicação certificada.
 
 
 
-## Usar e baixar
+## Acesso e distribuição
 
-- **Usar online:** [UrbanMind Calculator no navegador](https://urbanmind-software.github.io/urbanmind-calculator/mobile/)
-- **Android:** [baixar APK de teste](https://github.com/urbanmind-software/urbanmind-calculator/releases/tag/v0.2.0)
-- **Ubuntu/Debian:** baixe o arquivo `.deb` na mesma release.
-- **Código-fonte:** este repositório público.
+- [Abrir no navegador](https://urbanmind-software.github.io/urbanmind-calculator/mobile/)
+- [Downloads publicados](https://github.com/urbanmind-software/urbanmind-calculator/releases)
+- [Compilações de teste](https://github.com/urbanmind-software/urbanmind-calculator/actions)
 
-A página inicial do projeto está em
-[urbanmind-software.github.io/urbanmind-calculator](https://urbanmind-software.github.io/urbanmind-calculator/).
+A versão online muda quando a branch main é publicada no Pages. O envio da branch development/v0.3.0 gera artefatos de teste no Actions, sem criar uma release.
 
-## Desenvolvimento
+## Uso
 
-Linux: sudo apt install python3-tk; python3 app.py
-Windows: Python 3.12 com Tcl/Tk; py -3 app.py
+Alterne pelo seletor ou pelos atalhos Ctrl+1 a Ctrl+5. Os modos são Padrão, Científica, Financeira, Estatística e Gráficos. O menu Ferramentas inclui unidades, câmbio manual, datas, porcentagens, proporções, equações, matrizes e números aleatórios.
 
-Testes: python3 -m unittest discover -s tests -v
-Linux: bash packaging/build-deb.sh
-Windows: execute packaging/build-windows.ps1 com Python 3.12 e Inno Setup 6.
-Há workflow de compilação no GitHub Actions. O instalador Windows ainda não
-foi compilado/testado. Pacote Linux construído e inspecionado; módulo gráfico
-novo exige homologação em desktop real.
+Price e SAC mostram simulações de pagamentos mensais sem impostos, seguros ou tarifas. A última parcela zera o saldo e os valores podem variar em centavos por arredondamento. Os aportes ocorrem no fim de cada mês.
+
+A interface usa português. Os títulos de menu têm opções em inglês e espanhol. No desktop, Ctrl+S grava arquivos .umcalc e Ctrl+P abre a prévia de impressão. As sessões contêm dados sem criptografia. No HTML e no Android, o menu Arquivo guarda uma sessão local por navegador ou aplicativo, quando houver armazenamento disponível. Dados de navegação apagados também removem a sessão. Evite guardar informações sensíveis em dispositivos compartilhados. Use CSV para transferir dados. No Android, cole e copie o texto CSV.
+
+## Compilação e testes
+
+- Linux com Python 3 e Tk. Execute `python3 app.py`, depois `bash packaging/build-deb.sh` para gerar o pacote.
+- Windows com Python 3.12, Tcl/Tk e Inno Setup 6. Use `packaging/build-windows.ps1`.
+- HTML offline. Abra `mobile/index.html` em navegador atualizado com BigInt. O site usa a mesma página no endereço principal e em /mobile/ e conserva a apresentação em /sobre.html.
+- Android 8 ou superior com WebView atualizado. Use JDK 17, SDK 35 e Gradle 8.9 com `gradle -p android :app:assembleDebug`. O APK de teste usa o identificador com sufixo .test e assinatura temporária do runner. Preserve uma chave permanente fora do repositório para versões estáveis. Não distribua a compilação debug como versão de loja.
+- Testes locais com `python3 -m unittest discover -s tests -v` e `node mobile/test.js`. A interface desktop requer vídeo ou Xvfb. O teste de navegador usa Playwright e Chromium.
 
 ## English
 
-Offline scientific calculator and statistical workbench using Python/Tkinter.
-Features descriptive statistics, sample/population variance, percentiles
-(linear interpolation), covariance, Pearson correlation, simple linear
-regression, CSV import/export, histogram, boxplot, scatterplot and function
-plotting. Run python app.py with Tcl/Tk installed. Build Debian packages
-with packaging/build-deb.sh and Windows installers with
-packaging/build-windows.ps1 on Windows with Python and Inno Setup 6.
-The current interface is in Portuguese. Windows binaries are not yet built.
-
-## Mobile / Android
-
-A interface mobile de versão 0.2.0 está em mobile/index.html: arquivo único
-que funciona offline em navegador compatível, sem servidor. A interface
-adaptativa oferece calculadora, estatística, regressão, gráficos, CSV por
-colagem de texto e cópia de resultados. Não é uma cópia pixel-a-pixel da
-interface desktop; a importação/exportação mobile é por colagem/cópia, não
-por seletor de arquivo. Histórico e memória duram a sessão.
-
-O projeto Android usa uma WebView local, sem permissão de Internet, com
-Android 8.0 (API 26) ou mais recente. Requer JDK 17, Android SDK 35 e Gradle
-8.9. Compile com `gradle -p android :app:assembleDebug`. O workflow
-"Android APK (personal testing)" compila, verifica assinatura e anexa o
-APK de teste a uma pré-release existente (v0.2.0). Não é uma versão de loja.
-A assinatura debug do runner pode variar entre builds; futuras atualizações
-exigirão uma chave permanente ou reinstalação. Nenhuma chave privada
-de assinatura pertence ao repositório.
-
-Mobile: Node tests (`node mobile/test.js`) cover numeric operations,
-descriptive statistics, regression and CSV parsing. The HTML version and
-Android UI still require manual device validation. APK de teste compilado e publicado na release v0.2.0.
+UrbanMind Calculator is an offline desktop and web calculator with standard, scientific, financial, statistics and plotting modes. Use the mode picker or Ctrl+1 through Ctrl+5. Linux and Windows share a Python/Tk desktop application. Android loads the standalone web interface locally. The Android RC is a separate debug build for testing. Release downloads and test builds are listed above.

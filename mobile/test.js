@@ -80,7 +80,7 @@ assert.throws(()=>m.finance(0,100,1,0));
 assert.throws(()=>m.finance(9,100,110,0));
 console.log("Finance tests passed.");
 
-context.document.createElement=()=>({append(child){this.firstChild??=child}});
+context.document.createElement=()=>({style:{},append(child){this.firstChild??=child}});
 let copied="";
 context.window.UrbanMindNative={copy:t=>{copied=t}};
 for(const [id,v] of Object.entries({finMode:"1",finAmount:"10000",finRate:"1",finMonths:"12",finDeposit:"0"})){
@@ -93,3 +93,38 @@ assert.ok(copied.endsWith(";0,00"));
 element("finMonths").oninput();
 assert.equal(element("finCopy").disabled,true);
 console.log("CSV copy test passed.");
+assert.equal(m.unitValue("Temperatura","°C","°F",0),32);
+assert.equal(m.unitValue("Massa","kg","g",1),1000);
+assert.equal(m.solveTool(1,["2","4,5"]),"9");
+assert.equal(m.solveTool(2,["2024-02-28","","2"]),"2024-03-01");
+assert.equal(m.solveTool(4,["100","2 4; 5 10"]),"400");
+assert.equal(m.solveTool(6,["1 2;3 4","*","2;1"]),"4\n10");
+assert.ok(m.solveTool(5,["1","-5","6"]).includes("3"));
+assert.ok(Math.abs(m.evaluate("sin(100)","grad")-1)<1e-12);
+for(const m of ["fin","stats","plots","scientific","standard"]){
+  switchMode(m);
+  assert.equal(element(["scientific","standard"].includes(m)?"calc":m).hidden,false);
+}
+console.log("Tools and navigation OK.");
+
+// Exercise startup, preferences and comparison using a minimal offline DOM.
+const html=fs.readFileSync(__dirname+'/index.html','utf8');
+const ids=new Set([...html.matchAll(/ id="(.*?)"/g)].map(x=>x[1]));
+for(const [,id] of src.matchAll(/\$\("([\w-]+)"\)/g)) assert.ok(ids.has(id),id);
+const noop=()=>{};
+const make=()=>({style:{},append(child){this.firstChild??=child},setAttribute:noop,insertRow(){return {insertCell:()=>({})}}});
+const dom=Object.fromEntries([...ids].map(id=>[id,{...make(),value:"",selectedIndex:0,
+ addEventListener:noop,replaceChildren(...items){if(items.length)this.value=items[0].value}}]));
+for(const [id,v] of Object.entries({keypadMode:"scientific",angle:"DEG",precision:"auto",finAmount:"10000",finRate:"1",finMonths:"12",finDeposit:"0",tools:"0"}))dom[id].value=v;
+const storage=new Map();
+const simulated={window:{addEventListener:noop,scrollTo:noop},document:{addEventListener:noop,
+  body:{classList:{toggle:noop,contains:()=>false}},createElement:make,createElementNS:make,
+  querySelectorAll:()=>[],querySelector:noop,getElementById:id=>dom[id]},
+  Option:function(label,value){this.value=value},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}};
+vm.runInNewContext(src,simulated);
+dom.keypadMode.value="fin";dom.keypadMode.onchange();
+assert.equal(dom.finCopy.disabled,false,dom.finMsg.textContent);
+assert.equal(dom.compareBox.hidden,false);
+dom.saveLocal.onclick();dom.finAmount.value="90";dom.loadLocal.onclick();
+assert.equal(dom.finAmount.value,"10000");
+console.log("Startup, finance comparison and session restore OK.");

@@ -1,8 +1,8 @@
 [Desktop Entry]
 Version=1.0
 Type=Application
-Name=UrbanMind Scientific Calculator
-Name[pt_BR]=UrbanMind Calculadora Científica
+Name=UrbanMind Calculator
+Name[pt_BR]=UrbanMind Calculator
 Comment=Calculadora científica desktop
 Exec=urbanmind-calculator
 Icon=urbanmind-calculator
