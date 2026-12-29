@@ -16,6 +16,13 @@ const path=require("node:path");
    await mode("standard");
    for(const name of ["2","+","3","="])await p.locator("#keys").getByRole("button",{name,exact:true}).click();
    assert.equal(await p.innerText("#answer"),"5");
+   for(const layout of ["standard","scientific"]){
+     await mode(layout);
+     for(const name of ["AC","1","0","0","−","1","0","%","="]){
+       await p.locator("#keys").getByRole("button",{name,exact:true}).click();
+     }
+     assert.equal(await p.innerText("#answer"),"90");
+   }
    await mode("fin");
    await p.click("#finGo");
    assert.ok((await p.innerText("#finResults")).includes("888,49"));
@@ -26,7 +33,7 @@ const path=require("node:path");
    await mode("plots");
    await p.click("#draw");
    await mode("scientific");
-   assert.equal(await p.innerText("#answer"),"5");
+   assert.equal(await p.innerText("#answer"),"90");
    await p.click("#openMenu");
    await p.getByText("Ferramentas",{exact:true}).click();
    await p.click("#solve");

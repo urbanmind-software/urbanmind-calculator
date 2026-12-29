@@ -44,7 +44,7 @@ Carga elementar = 1,602176634 × 10⁻¹⁹ C</div></details>
 </details>
 <details><summary>Ajuda e sobre</summary>
 <p>Alterne pelo seletor ou use Ctrl+1 a Ctrl+5. Para gerar gráficos, informe X e Y em Estatística. As funções do gráfico usam radianos.</p>
-<p>Em graus, sin(30) = 0,5. Para 10% de 200, use 200 × 10%. Use ponto ou vírgula decimal sem separar milhares.</p>
+<p>Em graus, sin(30) = 0,5. 100 − 10% = 90. Em somas e subtrações, a porcentagem usa o subtotal. 200 × 10% = 20. Use ponto ou vírgula decimal sem separar milhares.</p>
 <strong>UrbanMind Calculator · 0.3.0 RC1</strong><p>© 2026 UrbanMind AI Labs</p>
 <details><summary>Licença MIT</summary><div class="mono">MIT License
 
@@ -94,12 +94,59 @@ function evaluate(source,deg=true,ans=0,x){
  let i=0,depth=0;const peek=()=>tokens[i],take=()=>tokens[i++],check=v=>{if(!Number.isFinite(v))throw Error("Resultado fora do domínio.");return v};
  const angle=v=>deg==="grad"?v*Math.PI/200:deg?v*Math.PI/180:v, outAngle=v=>deg==="grad"?v*200/Math.PI:deg?v*180/Math.PI:v;
  const funcs={sin:v=>Math.sin(angle(v)),cos:v=>Math.cos(angle(v)),tan:v=>{if(Math.abs(Math.cos(angle(v)))<1e-14)throw Error("Tangente indefinida.");return Math.tan(angle(v))},asin:v=>outAngle(Math.asin(v)),acos:v=>outAngle(Math.acos(v)),atan:v=>outAngle(Math.atan(v)),sqrt:Math.sqrt,log:Math.log10,ln:Math.log,exp:Math.exp,abs:Math.abs,inv:v=>1/v,fact:v=>{if(!Number.isInteger(v)||v<0||v>170)throw Error("Fatorial: inteiro de 0 a 170.");let a=1;for(let n=2;n<=v;n++)a*=n;return a}};
- function atom(){if(++depth>40)throw Error("Expressão complexa.");let t=take(),v;if(t==="("){v=sum();if(take()!==")")throw Error("Feche o parêntese.");}else if(t&&/^(?:\d|\.)/.test(t)){v=Number(t)}else if(t==="pi")v=Math.PI;else if(t==="e")v=Math.E;else if(t==="Ans"||t==="ans")v=ans;else if(t==="x"&&x!==undefined)v=x;else if(Object.hasOwn(funcs,t)){if(take()!=="(")throw Error("Abra o parêntese.");v=funcs[t](sum());if(take()!==")")throw Error("Feche o parêntese.");}else throw Error("Expressão inválida.");while(peek()==="%"){take();v/=100}depth--;return check(v)}
- function power(){let v=atom();if(peek()==="^"){take();v=Math.pow(v,unary())}return check(v)}
- function unary(){if(peek()==="+"){take();return unary()}if(peek()==="-"){take();return -unary()}return power()}
- function product(){let v=unary();while(peek()==="*"||peek()==="/"){let o=take(),r=unary();if(o==="/"&&r===0)throw Error("Divisão por zero.");v=check(o==="*"?v*r:v/r)}return v}
- function sum(){let v=product();while(peek()==="+"||peek()==="-"){let o=take(),r=product();v=check(o==="+"?v+r:v-r)}return v}
- let result=sum();if(i!==tokens.length)throw Error("Expressão inválida.");return check(result)
+ // Only a standalone percentage on the right of + or - is relative.
+ const term=(value,percent=false)=>({value:check(value),percent});
+ function atom(){
+   if(++depth>40)throw Error("Expressão complexa.");
+   const t=take();
+   let v;
+   if(t==="("){
+     v=sum();
+     if(take()!==")")throw Error("Feche o parêntese.");
+   }else if(t&&/^(?:\d|\.)/.test(t))v=term(Number(t));
+   else if(t==="pi")v=term(Math.PI);
+   else if(t==="e")v=term(Math.E);
+   else if(t==="Ans"||t==="ans")v=term(ans);
+   else if(t==="x"&&x!==undefined)v=term(x);
+   else if(Object.hasOwn(funcs,t)){
+     if(take()!=="(")throw Error("Abra o parêntese.");
+     v=term(funcs[t](sum().value));
+     if(take()!==")")throw Error("Feche o parêntese.");
+   }else throw Error("Expressão inválida.");
+   while(peek()==="%"){take();v=term(v.value/100,true)}
+   depth--;
+   return v;
+ }
+ function power(){
+   const v=atom();
+   if(peek()!=="^")return v;
+   take();
+   return term(Math.pow(v.value,unary().value));
+ }
+ function unary(){
+   if(peek()==="+"){take();return unary()}
+   if(peek()==="-"){take();const v=unary();return term(-v.value,v.percent)}
+   return power();
+ }
+ function product(){
+   let v=unary();
+   while(peek()==="*"||peek()==="/"){
+     const op=take(),r=unary().value;
+     if(op==="/"&&r===0)throw Error("Divisão por zero.");
+     v=term(op==="*"?v.value*r:v.value/r);
+   }
+   return v;
+ }
+ function sum(){
+   let v=product();
+   while(peek()==="+"||peek()==="-"){
+     const op=take(),rhs=product();
+     const amount=rhs.percent?check(v.value*rhs.value):rhs.value;
+     v=term(op==="+"?v.value+amount:v.value-amount);
+   }
+   return v;
+ }
+ let result=sum().value;if(i!==tokens.length)throw Error("Expressão inválida.");return check(result)
 }
 const fmt=v=>v===null?"Indefinido":typeof v==="number"?Number(v.toPrecision(12)).toString():String(v);
 function values(text,comma=false){let raw=text.trim().split(comma?/[;\s]+/:/[,;\s]+/).filter(Boolean);if(!raw.length||raw.length>10000)throw Error("Insira de 1 a 10.000 valores.");return raw.map(t=>{let v=comma?t.replace(",","."):t;if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(v)||!Number.isFinite(Number(v))||Math.abs(Number(v))>1e100)throw Error("Valor inválido: "+t);return Number(v)})}

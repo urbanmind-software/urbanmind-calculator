@@ -13,7 +13,9 @@ def evaluate(expression, degrees=True, ans=0.0, x=None):
         raise CalcError("Expressão vazia ou demasiado longa.")
     # Python rejects decimal integers padded with zeros. Leave exponents intact.
     expression = re.sub(r"(?<![\w.])0+(?=[0-9])", "", expression)
-    # Percent converts the preceding numeric/parenthesized operand to a fraction.
+    # Keep postfix percentages distinct from explicit division by 100.
+    if "__pct" in expression:
+        raise CalcError("Expressão inválida.")
     while "%" in expression:
         end=expression.index("%")
         prefix=expression[:end].rstrip()
@@ -32,10 +34,10 @@ def evaluate(expression, degrees=True, ans=0.0, x=None):
             fn=re.search(r"[A-Za-z_][A-Za-z_0-9]*$",prefix[:start])
             if fn: start=fn.start()
         else:
-            num=re.search(r"(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$|(?:pi|Ans|ans|e)$",prefix)
+            num=re.search(r"(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$|(?:pi|Ans|ans|e|x)$",prefix)
             if not num: raise CalcError("Percentual inválido.")
             start=num.start()
-        expression=prefix[:start]+"("+prefix[start:]+"/100)"+expression[end+1:]
+        expression=prefix[:start]+"(__pct("+prefix[start:]+"))"+expression[end+1:]
         if len(expression)>1000: raise CalcError("Expressão demasiado complexa.")
     def fact(x):
         if x < 0 or x > 170 or int(x) != x:
@@ -51,6 +53,7 @@ def evaluate(expression, degrees=True, ans=0.0, x=None):
             raise CalcError("Tangente indefinida.")
         return math.tan(angle)
     fns = {
+        "__pct": lambda v: v / 100,
         "sin": lambda x: math.sin(radians(x)),
         "cos": lambda x: math.cos(radians(x)),
         "tan": tan,
@@ -67,6 +70,12 @@ def evaluate(expression, degrees=True, ans=0.0, x=None):
         if type(x) not in (int,float) or not math.isfinite(x):
             raise CalcError("Resultado fora do intervalo real.")
         return float(x)
+    def percentage(node):
+        while isinstance(node, ast.UnaryOp):
+            node = node.operand
+        return (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                and node.func.id == "__pct")
+
     def walk(n, depth=0):
         if depth > 32:
             raise CalcError("Expressão demasiado complexa.")
@@ -78,6 +87,8 @@ def evaluate(expression, degrees=True, ans=0.0, x=None):
             return checked((1 if isinstance(n.op,ast.UAdd) else -1)*walk(n.operand,depth+1))
         if isinstance(n,ast.BinOp) and type(n.op) in ops:
             a,b=walk(n.left,depth+1),walk(n.right,depth+1)
+            if isinstance(n.op, (ast.Add, ast.Sub)) and percentage(n.right):
+                b = checked(a * b)
             return checked(ops[type(n.op)](a,b))
         if isinstance(n,ast.Call) and isinstance(n.func,ast.Name) and n.func.id in fns and len(n.args)==1 and not n.keywords:
             return checked(fns[n.func.id](walk(n.args[0],depth+1)))

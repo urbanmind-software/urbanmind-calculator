@@ -17,7 +17,7 @@ LICENCE = 'MIT License\n\nCopyright (c) 2026 UrbanMind AI Labs\n\nPermission is 
 GUIDE="""Escolha a área no seletor do topo ou no menu Exibir.
 
 Padrão e Científica
-Use ponto ou vírgula decimal, sem separadores de milhares. Enter calcula. Esc limpa. O símbolo % divide o operando anterior por 100. Para um aumento de 10%, use 200 × 1,10. O ajuste de casas decimais muda a exibição. Os cálculos científicos usam ponto flutuante.
+Use ponto ou vírgula decimal, sem separadores de milhares. Enter calcula. Esc limpa. Em somas e subtrações, a porcentagem usa o subtotal. Por exemplo, 100 − 10% = 90 e 100 − 10% − 10% = 81. Isolada, 10% vale 0,1. O ajuste de casas decimais muda a exibição. Os cálculos científicos usam ponto flutuante.
 
 Financeira
 Escolha a operação e informe os campos ativos. Os empréstimos usam taxa mensal e prestações no fim do mês. Aportes também ocorrem no fim do mês. A simulação exclui tarifas, seguros e impostos.

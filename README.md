@@ -19,8 +19,10 @@ Dependências do sistema: python3 e python3-tk.
 
 Use teclado ou botões. Ponto decimal, Enter para calcular, Esc para limpar.
 Operações: sin(30)+sqrt(144) (DEG), log(1000), ln(e), fact(5), (2+3)^2,
-200*10%. Multiplicação explícita: 2*pi, não 2pi. O operador % converte o
-operando anterior em sua centésima parte. Por padrão, o histórico dura uma sessão.
+200*10%. Multiplicação explícita: 2*pi, não 2pi. Em somas e subtrações, uma porcentagem
+à direita usa o subtotal como base. Exemplos: `100−10%=90`, `100−10%−10%=81`,
+`100+10%=110`. Em outros contextos, `10%=0,1`, `200×10%=20` e `200÷10%=2000`.
+Para subtrair uma fração literal, use `100−10/100=99,9`. Por padrão, o histórico dura uma sessão.
 Use a abertura de função para inserir argumento e fechar parêntese.
 Resultados em ponto flutuante, não precisão arbitrária.
 

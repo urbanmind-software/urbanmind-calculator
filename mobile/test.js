@@ -128,3 +128,39 @@ assert.equal(dom.compareBox.hidden,false);
 dom.saveLocal.onclick();dom.finAmount.value="90";dom.loadLocal.onclick();
 assert.equal(dom.finAmount.value,"10000");
 console.log("Startup, finance comparison and session restore OK.");
+
+for (const [expr,expected] of [["100−10%", 90],
+  ["100+10%", 110],
+  ["200−15%", 170],
+  ["200+15%", 230],
+  ["100-10%-10%", 81],
+  ["100+10%+10%", 121],
+  ["100-10%+10%", 99],
+  ["200×10%", 20],
+  ["200÷10%", 2000],
+  ["50%", 0.5],
+  ["100-0.1", 99.9],
+  ["100-10/100", 99.9],
+  ["(50+150)-(5+10)%", 170],
+  ["100+(10%)", 110],
+  ["200+-10%", 180],
+  ["200+2*10%", 200.2],
+  ["200+10%*2", 200.2],
+  ["200+sqrt(100)%", 220],
+  ["200+10%^2", 200.01],
+  ["80−12.5%", 70],
+  ["100-100%", 0],
+  ["100−150%", -50],
+  ["1000−1e1%", 900],
+  ["100+0%", 100]]) {
+  assert.ok(Math.abs(m.evaluate(expr)-expected)<1e-9,expr);
+}
+assert.equal(m.evaluate("Ans-10%",true,90),81);
+assert.equal(m.evaluate("x+x%",true,0,10),11);
+for (const expr of ["%","1/%","1/0%","__pct(10)"]) assert.throws(()=>m.evaluate(expr));
+for(const mode of ["standard","scientific"]){
+  switchMode(mode);
+  context.run(["AC","1","0","0","−","1","0","%","="]);
+  assert.equal(element("answer").textContent,"90");
+}
+console.log("Contextual percentages OK.");
