@@ -1,8 +1,15 @@
 $ErrorActionPreference = "Stop"
 Set-Location (Join-Path $PSScriptRoot "..")
-py -3 -m venv .venv-build
-if ($LASTEXITCODE -ne 0) { throw "Python 3 necessário." }
+# Use the interpreter selected by setup-python, including when newer Python versions coexist.
+if ($env:pythonLocation) {
+    $basePython = Join-Path $env:pythonLocation "python.exe"
+    & $basePython -m venv .venv-build
+} else {
+    py -3.12 -m venv .venv-build
+}
+if ($LASTEXITCODE -ne 0) { throw "Python 3.12 necessário." }
 $python = ".venv-build\Scripts\python.exe"
+& $python --version
 & $python -m pip install "pyinstaller==6.16.0"
 if ($LASTEXITCODE -ne 0) { throw "Falha na instalação do PyInstaller." }
 & $python -m unittest discover -s tests -v
